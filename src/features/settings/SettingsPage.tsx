@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import {
-  BookOpen,
   Check,
   Download,
   LogOut,
@@ -67,11 +66,10 @@ type PendingConfirmType = 'sample16' | 'endSession' | 'resetAll' | null;
 
 export interface SettingsPageProps {
   store: ClubStore;
-  onOpenGuide: () => void;
   onNotify: (result: ActionResult) => void;
 }
 
-export function SettingsPage({ store, onOpenGuide, onNotify }: SettingsPageProps) {
+export function SettingsPage({ store, onNotify }: SettingsPageProps) {
   const [clubNameDraft, setClubNameDraft] = useState(store.settings.clubName);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirmType>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -175,31 +173,6 @@ export function SettingsPage({ store, onOpenGuide, onNotify }: SettingsPageProps
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      {/* 0. 비개발자용 사용 설명서 바로가기 */}
-      <section className="flex flex-col gap-3 rounded-2xl border-2 border-emerald-500 bg-slate-950 p-4 sm:p-5 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-slate-950">
-            <BookOpen className="h-5 w-5" />
-          </span>
-          <div>
-            <h3 className="text-sm sm:text-base font-black text-white">
-              처음이신가요? 1분 사용 설명서 보기
-            </h3>
-            <p className="mt-0.5 text-xs font-medium text-slate-300">
-              출석 붙여넣기, 자리 바꾸기, 카톡 공유, 휴대폰 홈 화면 설치 방법과 자주 묻는 질문을 쉽게 안내합니다.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenGuide}
-          className="flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-black text-slate-950 hover:bg-emerald-400 active:scale-[0.98]"
-        >
-          <BookOpen className="h-4 w-4" />
-          설명서 열기
-        </button>
-      </section>
-
       {/* 1. 모임 및 코트 설정 */}
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-5 shadow-xs space-y-5">
         <div className="flex items-center gap-2 border-b border-slate-200 pb-3">

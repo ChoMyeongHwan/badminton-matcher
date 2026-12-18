@@ -40,7 +40,6 @@ export function AppShell({
       <SidebarNav
         activeTab={activeTab}
         onSelectTab={onSelectTab}
-        onOpenGuide={onOpenGuide}
         clubName={clubName}
         activeCourtCount={activeCourtCount}
         totalCourtCount={totalCourtCount}

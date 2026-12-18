@@ -11,5 +11,4 @@ export const STORAGE_KEYS = {
   QUEUED_MATCHES: `${STORAGE_PREFIX}:queued-matches`,
   MATCHES: `${STORAGE_PREFIX}:matches`,
   ACTIVE_TAB: `${STORAGE_PREFIX}:active-tab`,
-  WELCOME_DISMISSED: `${STORAGE_PREFIX}:welcome-dismissed`,
 } as const;

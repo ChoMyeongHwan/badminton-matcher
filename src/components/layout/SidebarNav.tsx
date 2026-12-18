@@ -1,11 +1,4 @@
-import {
-  BookOpen,
-  History,
-  LayoutGrid,
-  Settings,
-  ShieldCheck,
-  Users,
-} from 'lucide-react';
+import { History, LayoutGrid, Settings, ShieldCheck, Users } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { MatchTypeBadge } from '@/components/ui/MatchTypeBadge';
@@ -25,7 +18,6 @@ const TAB_ICONS: Record<NavTabId, ComponentType<{ className?: string }>> = {
 export interface SidebarNavProps {
   activeTab: NavTabId;
   onSelectTab: (tab: NavTabId) => void;
-  onOpenGuide: () => void;
   clubName: string;
   activeCourtCount: number;
   totalCourtCount: number;
@@ -37,7 +29,6 @@ export interface SidebarNavProps {
 export function SidebarNav({
   activeTab,
   onSelectTab,
-  onOpenGuide,
   clubName,
   activeCourtCount,
   totalCourtCount,
@@ -139,17 +130,8 @@ export function SidebarNav({
         })}
       </nav>
 
-      {/* 하단 사용 설명서 버튼 · 종목 범례 · 자동저장 표시 */}
+      {/* 하단 종목 범례 및 자동저장 표시 */}
       <div className="border-t border-slate-800 p-4 space-y-3">
-        <button
-          type="button"
-          onClick={onOpenGuide}
-          className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 text-xs font-black text-emerald-300 transition-colors hover:bg-emerald-500/20"
-        >
-          <BookOpen className="h-4 w-4" />
-          1분 사용 설명서 보기
-        </button>
-
         <div>
           <p className="text-[11px] font-bold tracking-wider text-slate-400">종목 배지 구분</p>
           <div className="mt-2 flex flex-wrap gap-1.5">

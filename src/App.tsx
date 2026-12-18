@@ -27,10 +27,6 @@ export function App() {
   const [activeTab, setActiveTab] = useLocalStorage<NavTabId>(STORAGE_KEYS.ACTIVE_TAB, 'courts', {
     migrate: sanitizeTab,
   });
-  const [welcomeDismissed, setWelcomeDismissed] = useLocalStorage<boolean>(
-    STORAGE_KEYS.WELCOME_DISMISSED,
-    false,
-  );
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -54,8 +50,7 @@ export function App() {
 
   const handleLoadSampleQuick = useCallback(() => {
     handleNotify(store.loadSampleMembers16());
-    setWelcomeDismissed(true);
-  }, [handleNotify, setWelcomeDismissed, store]);
+  }, [handleNotify, store]);
 
   return (
     <>
@@ -73,9 +68,6 @@ export function App() {
         {activeTab === 'courts' && (
           <CourtsPage
             store={store}
-            showWelcome={!welcomeDismissed || store.members.length === 0}
-            onDismissWelcome={() => setWelcomeDismissed(true)}
-            onOpenGuide={() => setIsGuideOpen(true)}
             onLoadSample={handleLoadSampleQuick}
             onNotify={handleNotify}
             onGoToMembers={() => setActiveTab('members')}
@@ -83,13 +75,7 @@ export function App() {
         )}
         {activeTab === 'members' && <MembersPage store={store} onNotify={handleNotify} />}
         {activeTab === 'history' && <HistoryPage store={store} onNotify={handleNotify} />}
-        {activeTab === 'settings' && (
-          <SettingsPage
-            store={store}
-            onOpenGuide={() => setIsGuideOpen(true)}
-            onNotify={handleNotify}
-          />
-        )}
+        {activeTab === 'settings' && <SettingsPage store={store} onNotify={handleNotify} />}
       </AppShell>
 
       <UserGuideModal

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowLeftRight,
-  BookOpen,
   LayoutGrid,
   ListOrdered,
   Sparkles,
@@ -21,9 +20,6 @@ import type { MatchScore, RequestedMatchType, SwapSlot } from '@/types';
 
 export interface CourtsPageProps {
   store: ClubStore;
-  showWelcome: boolean;
-  onDismissWelcome: () => void;
-  onOpenGuide: () => void;
   onLoadSample: () => void;
   onNotify: (result: ActionResult) => void;
   onGoToMembers: () => void;
@@ -31,9 +27,6 @@ export interface CourtsPageProps {
 
 export function CourtsPage({
   store,
-  showWelcome,
-  onDismissWelcome,
-  onOpenGuide,
   onLoadSample,
   onNotify,
   onGoToMembers,
@@ -170,8 +163,8 @@ export function CourtsPage({
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* 첫 방문 / 빈 모임 온보딩 카드 */}
-      {store.members.length === 0 ? (
+      {/* 빈 모임 시작 안내 카드 (회원이 없을 때만 표시) */}
+      {store.members.length === 0 && (
         <section
           aria-label="처음 시작 안내"
           className="rounded-2xl border-2 border-emerald-500 bg-slate-950 p-4 sm:p-5 text-white shadow-md space-y-3.5"
@@ -204,37 +197,8 @@ export function CourtsPage({
               <UserPlus className="h-4 w-4 text-emerald-400" />
               회원 직접 등록하기
             </button>
-            <button
-              type="button"
-              onClick={onOpenGuide}
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-700 bg-transparent px-4 text-sm font-bold text-emerald-300 hover:bg-slate-900"
-            >
-              <BookOpen className="h-4 w-4" />
-              1분 사용법 보기
-            </button>
           </div>
         </section>
-      ) : (
-        showWelcome && (
-          <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-emerald-950">
-            <button
-              type="button"
-              onClick={onOpenGuide}
-              className="flex items-center gap-2 text-left text-xs sm:text-sm font-black hover:underline"
-            >
-              <BookOpen className="h-4 w-4 shrink-0 text-emerald-700" />
-              <span>처음이신가요? 체육관 현장 1분 사용 설명서 보기</span>
-            </button>
-            <button
-              type="button"
-              onClick={onDismissWelcome}
-              aria-label="안내 배너 닫기"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-emerald-800 hover:bg-emerald-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        )
       )}
 
       {/* 모바일 전용 1줄 컴팩트 현황 바 (첫 화면에서 매치 생성 + 1번 코트 바로 노출) */}
