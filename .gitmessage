@@ -1,0 +1,22 @@
+# <type>(<scope>): <subject> (최대 72자, 마침표 없이 간결하게 작성)
+# 예: feat(court): 빈 코트 일괄 자동 매칭 버튼 추가
+#
+# ----------------<Type 목록>----------------
+# feat     : 새로운 기능 추가
+# fix      : 버그 수정
+# style    : UI/CSS 스타일 변경, 코드 포맷팅 (동작 변경 없음)
+# refactor : 기능 변경 없는 코드 리팩터링
+# perf     : 성능 개선
+# test     : 테스트 코드 추가 및 수정
+# docs     : README, 컨벤션 등 문서 수정
+# build    : 빌드 설정 및 의존성 변경
+# ci       : GitHub Actions 등 CI 설정 변경
+# chore    : 기타 잡무 (설정 파일, 린트 등)
+# revert   : 이전 커밋 되돌리기
+#
+# ----------------<Scope 권장>----------------
+# court | member | history | settings | matcher | storage | layout | ui | types | config | deps | docs
+#
+# [본문 - 선택 사항: 변경 이유와 핵심 맥락을 72자 이내로 줄바꿈하여 작성]
+#
+# [꼬리말 - 선택 사항: 예) Closes #12]
