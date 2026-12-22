@@ -106,7 +106,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
     const today = new Date().toISOString().slice(0, 10);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `shuttlematch-backup-${today}.json`;
+    link.download = `dropin-backup-${today}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -569,10 +569,10 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
       </section>
 
       {/* 앱 안내 */}
-      <section className="flex items-start gap-3 rounded-2xl border border-slate-300 bg-slate-900 p-4 text-slate-200">
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+      <section className="flex items-start gap-3 rounded-2xl border border-arena-line bg-arena-ink p-4 text-slate-200">
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-volt" />
         <div className="text-xs leading-relaxed">
-          <p className="font-black text-white">단일 모임 운영진 전용 · 홈 화면 앱 설치 지원</p>
+          <p className="font-black text-white">드롭인 (DropIn) · 단일 모임 운영진 전용</p>
           <p className="mt-1 text-slate-300">
             모든 데이터는 외부 서버로 전송되지 않고 지금 사용하는 휴대폰에 자동 저장됩니다. 모바일 브라우저 메뉴에서 &apos;홈 화면에 추가&apos;하면 전용 앱처럼 전체 화면으로 쓸 수 있습니다.
           </p>

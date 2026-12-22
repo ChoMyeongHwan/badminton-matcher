@@ -1,5 +1,24 @@
 @import "tailwindcss";
 
+@theme {
+  /* DropIn — Court Volt Sports Tech Palette */
+  --color-arena-canvas: #f4f7fb;
+  --color-arena-ink: #0b1220;
+  --color-arena-panel: #121c30;
+  --color-arena-line: #1f2e4a;
+
+  /* Dark-surface Volt Lime Accent */
+  --color-volt: #b4f439;
+  --color-volt-strong: #9ae618;
+  --color-volt-soft: #eefcd4;
+
+  /* Light-surface High-Contrast Court Teal */
+  --color-court: #0d9488;
+  --color-court-strong: #0f766e;
+  --color-court-soft: #eafbf8;
+  --color-court-border: #5eead4;
+}
+
 @layer base {
   :root {
     color-scheme: light;
@@ -20,9 +39,11 @@
   html,
   body {
     min-height: 100%;
-    background-color: #f1f5f9;
-    color: #020617;
+    background-color: var(--color-arena-canvas);
+    color: var(--color-arena-ink);
     overscroll-behavior-y: none;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   button,
@@ -38,7 +59,7 @@
   [role='button']:focus-visible,
   input:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #059669;
+    outline: 2px solid var(--color-court);
     outline-offset: 2px;
   }
 }

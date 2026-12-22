@@ -1,10 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0F172A" />
-  <rect x="10" y="14" width="44" height="36" rx="6" fill="#059669" />
-  <line x1="32" y1="14" x2="32" y2="50" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="4 3" />
-  <line x1="10" y1="32" x2="54" y2="32" stroke="#A7F3D0" stroke-width="1.5" stroke-opacity="0.7" />
-  <circle cx="21" cy="23" r="4" fill="#FFFFFF" />
-  <circle cx="21" cy="41" r="4" fill="#FFFFFF" />
-  <circle cx="43" cy="23" r="4" fill="#FDE047" />
-  <circle cx="43" cy="41" r="4" fill="#FDE047" />
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#152542" />
+      <stop offset="100%" stop-color="#0B1220" />
+    </linearGradient>
+    <linearGradient id="dropArc" x1="10" y1="30" x2="34" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.15" />
+      <stop offset="55%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#B4F439" />
+    </linearGradient>
+  </defs>
+
+  <!-- 딥 네이비 아레나 스쿼클 -->
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#24385E" stroke-width="1.5" />
+
+  <!-- 하단 코트 라인 + 드롭인 착지 포인트 -->
+  <line x1="11" y1="51" x2="53" y2="51" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.4" />
+  <line x1="15" y1="51" x2="36" y2="51" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.85" />
+  <circle cx="48.5" cy="51" r="4.8" fill="#B4F439" fill-opacity="0.22" />
+  <circle cx="48.5" cy="51" r="2.3" fill="#B4F439" />
+
+  <!-- 드롭샷 포물선 궤적 (셔틀콕 꼬리 뒤로 매끄럽게 이어지는 곡선) -->
+  <path
+    d="M11 33 C14 14, 27 11, 35 19"
+    stroke="url(#dropArc)"
+    stroke-width="3.4"
+    stroke-linecap="round"
+  />
+
+  <!-- 기하학적 배드민턴 셔틀콕 (코트 착지점을 향해 하강하는 드롭샷 각도) -->
+  <g transform="translate(39 33) rotate(48)">
+    <!-- 3갈래 분리된 깃털 날개 -->
+    <path d="M-15.5 -9.5 L-4.2 -3.6 L-4.2 -1.6 L-14.2 -4.8 Z" fill="#D9F99D" />
+    <path d="M-17 -2.1 L-4.2 -1.1 L-4.2 1.1 L-17 2.1 Z" fill="#FFFFFF" />
+    <path d="M-15.5 9.5 L-14.2 4.8 L-4.2 1.6 L-4.2 3.6 Z" fill="#D9F99D" />
+    <!-- 깃털 고정 밴드 (코트 틸) -->
+    <rect x="-4.4" y="-4.8" width="2.8" height="9.6" rx="1.3" fill="#14B8A6" />
+    <!-- 코르크 헤드 (볼트 라임 반구) -->
+    <path d="M-0.9 -4.8 H2.2 C5.5 -4.8 7.8 -2.7 7.8 0 C7.8 2.7 5.5 4.8 2.2 4.8 H-0.9 Z" fill="#B4F439" />
+    <circle cx="3.3" cy="-1.5" r="1.25" fill="#FFFFFF" fill-opacity="0.9" />
+  </g>
 </svg>

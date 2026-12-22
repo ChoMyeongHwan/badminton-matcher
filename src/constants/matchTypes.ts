@@ -86,13 +86,13 @@ export const SKILL_GRADE_META: Record<SkillGrade, SkillGradeMeta> = {
     label: 'A조',
     fullLabel: 'A조',
     score: 7.0,
-    badgeClass: 'bg-slate-900 text-amber-300 border-slate-900',
+    badgeClass: 'bg-arena-ink text-volt border-arena-ink',
   },
   B: {
     label: 'B조',
     fullLabel: 'B조',
     score: 6.0,
-    badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+    badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
   },
   C: {
     label: 'C조',
@@ -152,7 +152,7 @@ export function formatSkillScore(score: number): string {
 
 export const BALANCE_LABEL_META: Record<BalanceLabel, { badgeClass: string }> = {
   최적: {
-    badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+    badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
   },
   무난: {
     badgeClass: 'bg-sky-100 text-sky-900 border-sky-300',

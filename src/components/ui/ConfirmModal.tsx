@@ -62,7 +62,7 @@ export function ConfirmModal({
                 'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl',
                 tone === 'danger' && 'bg-rose-100 text-rose-700',
                 tone === 'warning' && 'bg-amber-100 text-amber-700',
-                tone === 'emerald' && 'bg-emerald-100 text-emerald-700',
+                tone === 'emerald' && 'bg-court-soft text-court-strong',
               )}
             >
               <AlertTriangle className="h-5 w-5" />
@@ -100,7 +100,7 @@ export function ConfirmModal({
               'min-h-[50px] rounded-xl text-sm font-black text-white shadow-sm transition-transform active:scale-[0.98]',
               tone === 'danger' && 'bg-rose-600 hover:bg-rose-700',
               tone === 'warning' && 'bg-amber-600 hover:bg-amber-700',
-              tone === 'emerald' && 'bg-emerald-600 hover:bg-emerald-700',
+              tone === 'emerald' && 'bg-court hover:bg-court-strong',
             )}
           >
             {confirmLabel}

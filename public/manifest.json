@@ -1,13 +1,13 @@
 {
-  "name": "셔틀매치 — 배드민턴 모임 코트 매칭",
-  "short_name": "셔틀매치",
-  "description": "회원가입 없이 체육관 현장에서 바로 쓰는 배드민턴 모임 코트 매칭 반응형 웹앱",
+  "name": "드롭인 (DropIn) — 배드민턴 모임 코트 매칭",
+  "short_name": "드롭인",
+  "description": "회원가입 없이 체육관 현장에서 바로 쓰는 배드민턴 모임 코트 매칭 대시보드",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
   "lang": "ko",
   "categories": ["sports", "utilities"],
   "icons": [

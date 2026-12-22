@@ -167,11 +167,11 @@ export function CourtsPage({
       {store.members.length === 0 && (
         <section
           aria-label="처음 시작 안내"
-          className="rounded-2xl border-2 border-emerald-500 bg-slate-950 p-4 sm:p-5 text-white shadow-md space-y-3.5"
+          className="rounded-2xl border-2 border-volt/70 bg-arena-ink p-4 sm:p-5 text-white shadow-md space-y-3.5"
         >
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-black text-emerald-300">
-              처음 오셨나요?
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-volt/15 px-2.5 py-0.5 text-[11px] font-black text-volt">
+              처음 오셨나요? · DropIn
             </span>
             <h3 className="mt-1.5 text-base sm:text-lg font-black tracking-tight text-white">
               우리 모임 회원을 등록하거나 샘플 16명으로 바로 체험해 보세요
@@ -184,7 +184,7 @@ export function CourtsPage({
             <button
               type="button"
               onClick={onLoadSample}
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-black text-slate-950 shadow-sm hover:bg-emerald-400 active:scale-[0.98]"
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-volt px-4 text-sm font-black text-arena-ink shadow-sm hover:bg-volt-strong active:scale-[0.98]"
             >
               <Users className="h-4 w-4" />
               샘플 16명으로 먼저 체험하기
@@ -192,9 +192,9 @@ export function CourtsPage({
             <button
               type="button"
               onClick={onGoToMembers}
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-slate-600 bg-slate-900 px-4 text-sm font-black text-white hover:bg-slate-800 active:scale-[0.98]"
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-arena-line bg-arena-panel px-4 text-sm font-black text-white hover:bg-slate-800 active:scale-[0.98]"
             >
-              <UserPlus className="h-4 w-4 text-emerald-400" />
+              <UserPlus className="h-4 w-4 text-volt" />
               회원 직접 등록하기
             </button>
           </div>
@@ -206,9 +206,9 @@ export function CourtsPage({
         aria-label="실시간 모임 요약"
         className="grid grid-cols-4 gap-1.5 rounded-2xl border-2 border-slate-300 bg-white p-2 shadow-2xs md:hidden"
       >
-        <div className="rounded-xl bg-emerald-50 px-2 py-2 text-center">
-          <div className="text-[10px] font-bold text-emerald-800">가동 코트</div>
-          <div className="mt-0.5 text-base font-black text-slate-950 tabular-nums">
+        <div className="rounded-xl bg-court-soft px-2 py-2 text-center">
+          <div className="text-[10px] font-bold text-court-strong">가동 코트</div>
+          <div className="mt-0.5 text-base font-black text-arena-ink tabular-nums">
             {store.activeCourtCount}/{store.courts.length}
           </div>
         </div>
@@ -377,7 +377,7 @@ export function CourtsPage({
             className={cn(
               'flex min-h-[52px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center shadow-xs transition-all active:scale-[0.97]',
               waitingCounts.total >= 4
-                ? 'border-emerald-700 bg-emerald-600 text-white hover:bg-emerald-700'
+                ? 'border-court-strong bg-court text-white hover:bg-court-strong'
                 : 'border-slate-300 bg-slate-100 text-slate-600 hover:bg-slate-200',
             )}
           >

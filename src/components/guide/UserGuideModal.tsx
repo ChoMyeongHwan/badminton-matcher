@@ -154,16 +154,16 @@ export function UserGuideModal({
         className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
       >
         {/* 헤더 */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-950 px-5 py-4 text-white sm:px-6">
+        <div className="flex items-center justify-between gap-3 border-b border-arena-line bg-arena-ink px-5 py-4 text-white sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-slate-950">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-volt text-arena-ink shadow-xs">
               <BookOpen className="h-5 w-5" />
             </div>
             <div>
               <h2 id="user-guide-title" className="text-lg font-black tracking-tight">
-                셔틀매치 1분 사용 설명서
+                드롭인 (DropIn) 1분 사용 설명서
               </h2>
-              <p className="text-xs font-semibold text-emerald-300">
+              <p className="text-xs font-semibold text-teal-300">
                 체육관 현장에서 운영진이 바로 따라 쓰는 핵심 안내
               </p>
             </div>
@@ -172,7 +172,7 @@ export function UserGuideModal({
             type="button"
             onClick={onClose}
             aria-label="사용 설명서 닫기"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-arena-line bg-arena-panel text-slate-200 hover:bg-slate-800 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -200,15 +200,15 @@ export function UserGuideModal({
                   className="rounded-2xl border-2 border-slate-200 bg-white p-4 space-y-2.5"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-emerald-400">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-arena-ink text-volt">
                       <Icon className="h-4 w-4" />
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">
+                        <span className="rounded-md bg-court-soft px-2 py-0.5 text-[11px] font-black text-court-strong">
                           STEP {item.step}
                         </span>
-                        <h3 className="text-sm sm:text-base font-black text-slate-950">
+                        <h3 className="text-sm sm:text-base font-black text-arena-ink">
                           {item.title}
                         </h3>
                       </div>
@@ -219,7 +219,7 @@ export function UserGuideModal({
                     {item.bullets.map((bullet) => (
                       <li key={bullet} className="flex items-start gap-2">
                         <span
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-court"
                           aria-hidden="true"
                         />
                         <span>{bullet}</span>
@@ -277,14 +277,14 @@ export function UserGuideModal({
                 onLoadSample();
                 onClose();
               }}
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 px-4 text-sm font-black text-emerald-900 hover:bg-emerald-100 active:scale-[0.98]"
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-court bg-court-soft px-4 text-sm font-black text-court-strong hover:bg-teal-100 active:scale-[0.98]"
             >
               <Users className="h-4 w-4" />
               샘플 16명으로 먼저 체험하기
             </button>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">
-              <Sparkles className="h-4 w-4 text-emerald-600" />
+              <Sparkles className="h-4 w-4 text-court" />
               오른쪽 위 ? 버튼에서 언제든 다시 열 수 있습니다
             </span>
           )}
@@ -292,7 +292,7 @@ export function UserGuideModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[48px] rounded-xl bg-slate-950 px-6 text-sm font-black text-white hover:bg-slate-800 active:scale-[0.98]"
+            className="min-h-[48px] rounded-xl bg-arena-ink px-6 text-sm font-black text-white hover:bg-arena-panel active:scale-[0.98]"
           >
             확인했어요
           </button>

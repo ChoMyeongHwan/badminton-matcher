@@ -124,13 +124,13 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
   return (
     <div className="space-y-5">
       {/* 상단 모임 마무리 액션 바: [카톡 공유용 복사] + [오늘 모임 종료(새 모임 시작)] */}
-      <section className="rounded-2xl border-2 border-slate-900 bg-slate-950 p-4 text-white shadow-md space-y-3">
+      <section className="rounded-2xl border-2 border-arena-line bg-arena-ink p-4 text-white shadow-md space-y-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h3 className="text-base font-black tracking-tight text-white">
               오늘 모임 정산 및 공유
             </h3>
-            <p className="mt-0.5 text-xs font-semibold text-slate-300">
+            <p className="mt-0.5 text-xs font-semibold text-teal-300">
               참석 {store.attendingMembers.length}명 · 완료 {store.matches.length}경기 · 평균{' '}
               {gameSpread.avg.toFixed(1)}경기
             </p>
@@ -141,7 +141,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
               <button
                 type="button"
                 onClick={handleCopyKakaoSummary}
-                className="flex min-h-[48px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 text-sm font-black text-slate-950 shadow-sm transition-all hover:bg-amber-300 active:scale-[0.98]"
+                className="flex min-h-[48px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-volt px-4 text-sm font-black text-arena-ink shadow-sm transition-all hover:bg-volt-strong active:scale-[0.98]"
               >
                 {justCopied ? <Check className="h-5 w-5 stroke-[3]" /> : <Copy className="h-4 w-4" />}
                 {justCopied ? '복사 완료!' : '카톡 공유용 복사'}
@@ -151,7 +151,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                 onClick={() => setShowSharePreview((prev) => !prev)}
                 aria-expanded={showSharePreview}
                 title="공유 텍스트 미리보기"
-                className="flex min-h-[48px] shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 text-xs font-bold text-slate-200 hover:bg-slate-800"
+                className="flex min-h-[48px] shrink-0 items-center justify-center gap-1 rounded-xl border border-arena-line bg-arena-panel px-3 text-xs font-bold text-slate-200 hover:bg-slate-800"
               >
                 <Eye className="h-4 w-4" />
                 미리보기

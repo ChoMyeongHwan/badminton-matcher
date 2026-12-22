@@ -146,13 +146,13 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
       {/* 상단 핵심 출석 요약 배지 + 빠른 출석 체크 / 회원 등록 액션 */}
       <section
         aria-label="오늘 출석 요약"
-        className="rounded-2xl border-2 border-slate-900 bg-slate-950 p-4 text-white shadow-md"
+        className="rounded-2xl border-2 border-arena-line bg-arena-ink p-4 text-white shadow-md"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
             {/* 요구사항: '오늘 출석: 총 N명 (남 N / 여 N)' 요약 배지 */}
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden="true" />
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-volt/35 bg-volt/10 px-3.5 py-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-volt" aria-hidden="true" />
               <span className="text-sm sm:text-base font-black tracking-tight text-white tabular-nums">
                 오늘 출석: 총 {attendingTotal}명 (남 {attendingMales} / 여 {attendingFemales})
               </span>
@@ -163,7 +163,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
               <span aria-hidden="true">·</span>
               <span className="text-sky-300">경기 중 {store.playingMemberIds.size}명</span>
               <span aria-hidden="true">·</span>
-              <span className="text-amber-300">대기 중 {store.waitingMembers.length}명</span>
+              <span className="text-teal-300">대기 중 {store.waitingMembers.length}명</span>
               {store.restingMembers.length > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -177,7 +177,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
             <button
               type="button"
               onClick={() => setIsQuickModalOpen(true)}
-              className="flex min-h-[50px] items-center justify-center gap-2 rounded-xl border-2 border-emerald-400 bg-slate-900 px-4 text-xs sm:text-sm font-black text-emerald-300 shadow-xs transition-all hover:bg-slate-800 active:scale-[0.98]"
+              className="flex min-h-[50px] items-center justify-center gap-2 rounded-xl border-2 border-volt/70 bg-arena-panel px-4 text-xs sm:text-sm font-black text-volt shadow-xs transition-all hover:bg-slate-800 active:scale-[0.98]"
             >
               <ClipboardPaste className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
               빠른 출석 체크
@@ -185,7 +185,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
             <button
               type="button"
               onClick={() => handleOpenAdd()}
-              className="flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-xs sm:text-sm font-black text-slate-950 shadow-sm transition-all hover:bg-emerald-400 active:scale-[0.98]"
+              className="flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-volt px-4 text-xs sm:text-sm font-black text-arena-ink shadow-sm transition-all hover:bg-volt-strong active:scale-[0.98]"
             >
               <UserPlus className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
               회원 등록

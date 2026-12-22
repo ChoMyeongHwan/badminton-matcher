@@ -11,8 +11,8 @@ export interface StatCardProps {
 }
 
 const TONE_CLASSES: Record<NonNullable<StatCardProps['tone']>, string> = {
-  default: 'border-slate-300 bg-white',
-  emerald: 'border-emerald-300 bg-emerald-50/70',
+  default: 'border-slate-200 bg-white',
+  emerald: 'border-teal-300 bg-court-soft',
   blue: 'border-blue-300 bg-blue-50/70',
   amber: 'border-amber-300 bg-amber-50/70',
 };
