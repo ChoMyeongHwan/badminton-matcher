@@ -83,4 +83,22 @@ describe('applyBulkAttendanceUpdate', () => {
     expect(result.nextMembers.find((m) => m.id === 'm2')?.isAttending).toBe(false);
     expect(result.nextMembers.find((m) => m.id === 'm3')?.isAttending).toBe(true);
   });
+
+  it('필터 대상 출석 인원이 모두 경기·예정 배정 중이면 아무도 해제하지 않고 보호 카운트를 반환한다', () => {
+    const members: Member[] = [
+      makeMember({ id: 'm1', name: '김민수', isAttending: true }),
+      makeMember({ id: 'm2', name: '이도현', isAttending: false }),
+    ];
+
+    const result = applyBulkAttendanceUpdate(
+      members,
+      new Set(['m1', 'm2']),
+      false,
+      new Set(['m1']),
+    );
+
+    expect(result.changedCount).toBe(0);
+    expect(result.skippedBusyCount).toBe(1);
+    expect(result.nextMembers.find((m) => m.id === 'm1')?.isAttending).toBe(true);
+  });
 });

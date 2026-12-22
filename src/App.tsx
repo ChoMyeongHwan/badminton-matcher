@@ -35,6 +35,7 @@ export function App() {
       id: Date.now(),
       type: result.ok ? 'success' : 'error',
       text: result.message,
+      action: result.action,
     });
   }, []);
 
@@ -42,9 +43,10 @@ export function App() {
     if (!toast) {
       return;
     }
+    const durationMs = toast.action ? 5500 : 3200;
     const timer = window.setTimeout(() => {
       setToast(null);
-    }, 3200);
+    }, durationMs);
     return () => window.clearTimeout(timer);
   }, [toast]);
 

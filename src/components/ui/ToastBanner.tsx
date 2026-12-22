@@ -53,8 +53,9 @@ export function ToastBanner({ toast, onDismiss }: ToastBannerProps) {
           <button
             type="button"
             onClick={() => {
-              toast.action?.onClick();
+              const runAction = toast.action?.onClick;
               onDismiss();
+              runAction?.();
             }}
             className="shrink-0 rounded-lg bg-volt px-2.5 py-1.5 text-xs font-black text-arena-ink transition-colors hover:bg-volt-strong active:scale-[0.97]"
           >

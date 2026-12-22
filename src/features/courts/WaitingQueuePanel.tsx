@@ -93,7 +93,7 @@ export function WaitingQueuePanel({
           <p className="text-xs font-semibold text-slate-300">
             {isSwapMode && selectedMemberName
               ? `교체 모드: 아래 선수를 탭하면 [${selectedMemberName}] 선수와 즉시 자리를 바꿉니다.`
-              : '선수를 탭하면 [잠시 휴식] 상태로 전환됩니다. (경기 수 · 대기 시간 순 정렬)'}
+              : '우측 [휴식] 버튼을 누르면 잠시 휴식 상태로 전환됩니다. (경기 수 · 대기 시간 순 정렬)'}
           </p>
         </div>
 
@@ -147,77 +147,88 @@ export function WaitingQueuePanel({
             const isNextBatch = sortMode === 'fairness' && index < 4;
             const genderMeta = GENDER_META[member.gender];
 
-            return (
-              <button
-                key={member.id}
-                type="button"
-                onClick={() =>
-                  isSwapMode ? onSelectForSwap(member.id) : onToggleResting(member.id)
-                }
-                className={cn(
-                  'flex min-h-[68px] w-full items-center justify-between gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left transition-all active:scale-[0.98]',
-                  isSwapMode
-                    ? 'border-dashed border-court bg-court-soft/60 hover:bg-court-soft'
-                    : isNextBatch
-                      ? 'border-teal-300 bg-court-soft/55 hover:bg-court-soft'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
-                )}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className={cn(
-                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black tabular-nums',
-                      isNextBatch
-                        ? 'bg-court text-white'
-                        : 'bg-slate-200 text-slate-700',
-                    )}
-                  >
-                    {index + 1}
-                  </span>
+            const playerInfo = (
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={cn(
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black tabular-nums',
+                    isNextBatch ? 'bg-court text-white' : 'bg-slate-200 text-slate-700',
+                  )}
+                >
+                  {index + 1}
+                </span>
 
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="truncate text-sm sm:text-base font-black text-arena-ink">
-                        {member.name}
-                      </span>
-                      <span
-                        className={cn(
-                          'rounded-md border px-1.5 py-0.5 text-[10px] font-black',
-                          genderMeta.badgeClass,
-                        )}
-                      >
-                        {genderMeta.short}
-                      </span>
-                      <GradeBadge grade={member.grade} size="sm" />
-                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-700 tabular-nums">
-                        {formatSkillScore(member.skillScore)}
-                      </span>
-                    </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="truncate text-sm sm:text-base font-black text-arena-ink">
+                      {member.name}
+                    </span>
+                    <span
+                      className={cn(
+                        'rounded-md border px-1.5 py-0.5 text-[10px] font-black',
+                        genderMeta.badgeClass,
+                      )}
+                    >
+                      {genderMeta.short}
+                    </span>
+                    <GradeBadge grade={member.grade} size="sm" />
+                    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-700 tabular-nums">
+                      {formatSkillScore(member.skillScore)}
+                    </span>
+                  </div>
 
-                    <div className="mt-1 flex items-center gap-2 text-xs font-bold text-slate-600 tabular-nums">
-                      <span>{member.gamesPlayed}경기</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        {formatWaitDuration(member.lastPlayedAt, now)}
-                      </span>
-                    </div>
+                  <div className="mt-1 flex items-center gap-2 text-xs font-bold text-slate-600 tabular-nums">
+                    <span>{member.gamesPlayed}경기</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {formatWaitDuration(member.lastPlayedAt, now)}
+                    </span>
                   </div>
                 </div>
+              </div>
+            );
 
-                {/* 우측 액션 힌트 배지 */}
-                {isSwapMode ? (
+            // 교체 모드: 카드 전체를 눌러 빠르게 교체
+            if (isSwapMode) {
+              return (
+                <button
+                  key={member.id}
+                  type="button"
+                  onClick={() => onSelectForSwap(member.id)}
+                  className="flex min-h-[68px] w-full items-center justify-between gap-2.5 rounded-2xl border-2 border-dashed border-court bg-court-soft/60 px-3.5 py-2.5 text-left transition-all hover:bg-court-soft active:scale-[0.98]"
+                >
+                  {playerInfo}
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-court px-2.5 py-1.5 text-[11px] font-black text-white">
                     <ArrowLeftRight className="h-3.5 w-3.5" />
                     교체
                   </span>
-                ) : (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-extrabold text-amber-900">
-                    <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
-                    휴식
-                  </span>
+                </button>
+              );
+            }
+
+            // 일반 모드: 스크롤 오터치 방지를 위해 우측 [휴식] 버튼만 인터랙션 허용
+            return (
+              <article
+                key={member.id}
+                className={cn(
+                  'flex min-h-[68px] w-full items-center justify-between gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 transition-colors',
+                  isNextBatch
+                    ? 'border-teal-300 bg-court-soft/55'
+                    : 'border-slate-200 bg-white',
                 )}
-              </button>
+              >
+                {playerInfo}
+                <button
+                  type="button"
+                  onClick={() => onToggleResting(member.id)}
+                  aria-label={`${member.name} 잠시 휴식`}
+                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-900 transition-colors hover:bg-amber-100 active:scale-[0.96]"
+                >
+                  <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
+                  휴식
+                </button>
+              </article>
             );
           })}
         </div>

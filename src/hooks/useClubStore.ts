@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   createCourtsByCount,
   createInitialCourts,
@@ -25,6 +25,11 @@ import {
   sortWaitingMembers,
 } from '@/utils/matchingEngine';
 import { applyBulkAttendanceUpdate } from '@/utils/memberAttendance';
+import {
+  applyUndoCompletedMatch,
+  validateUndoCompletedMatch,
+} from '@/utils/courtMatchUndo';
+import type { CompletedMatchUndoSnapshot } from '@/utils/courtMatchUndo';
 import type {
   ClubBackupPayload,
   ClubSettings,
@@ -47,6 +52,13 @@ import type {
 export interface ActionResult {
   ok: boolean;
   message: string;
+  /** 토스트 배너에 함께 표시할 선택 액션 (예: 경기 완료 되돌리기) */
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
+  /** 경기 완료 직후 되돌리기 가능 표시 (UI 레이어에서 Undo 핸들러 연결용) */
+  canUndoComplete?: boolean;
 }
 
 export interface QuickAttendanceInput {
@@ -223,6 +235,13 @@ export function useClubStore() {
   const [matches, setMatches] = useLocalStorage<MatchRecord[]>(STORAGE_KEYS.MATCHES, () =>
     createInitialMatches(),
   );
+  const lastCompletedUndoRef = useRef<CompletedMatchUndoSnapshot | null>(null);
+  const latestStateRef = useRef({
+    courts,
+    members,
+    matches,
+    queuedMemberIds: new Set<string>(),
+  });
 
   const memberMap = useMemo(() => {
     const map = new Map<string, Member>();
@@ -259,6 +278,15 @@ export function useClubStore() {
     }
     return ids;
   }, [queuedMatches]);
+
+  useEffect(() => {
+    latestStateRef.current = {
+      courts,
+      members,
+      matches,
+      queuedMemberIds,
+    };
+  }, [courts, matches, members, queuedMemberIds]);
 
   const busyMemberIds = useMemo(() => {
     const ids = new Set<string>(playingMemberIds);
@@ -378,6 +406,9 @@ export function useClubStore() {
       }
 
       const target = memberMap.get(memberId);
+      if (lastCompletedUndoRef.current?.participantSnapshots[memberId]) {
+        lastCompletedUndoRef.current = null;
+      }
       setMembers((prev) => prev.filter((member) => member.id !== memberId));
       return {
         ok: true,
@@ -516,14 +547,16 @@ export function useClubStore() {
       }
 
       const targetSet = new Set(memberIds);
-      const { nextMembers, changedCount, skippedBusyCount } = applyBulkAttendanceUpdate(
+      const { changedCount, skippedBusyCount } = applyBulkAttendanceUpdate(
         members,
         targetSet,
         attending,
         busyMemberIds,
       );
 
-      setMembers(nextMembers);
+      setMembers(
+        (prev) => applyBulkAttendanceUpdate(prev, targetSet, attending, busyMemberIds).nextMembers,
+      );
 
       if (attending) {
         if (changedCount === 0) {
@@ -951,6 +984,30 @@ export function useClubStore() {
       };
 
       const participantIds = new Set<string>([...liveMatch.teamA, ...liveMatch.teamB]);
+      const participantSnapshots: CompletedMatchUndoSnapshot['participantSnapshots'] = {};
+      for (const id of participantIds) {
+        const existing = memberMap.get(id);
+        if (existing) {
+          participantSnapshots[id] = {
+            gamesPlayed: existing.gamesPlayed,
+            lastPlayedAt: existing.lastPlayedAt,
+            isAttending: existing.isAttending,
+            isResting: existing.isResting,
+          };
+        }
+      }
+
+      lastCompletedUndoRef.current = {
+        courtId: targetCourt.id,
+        courtLabel: targetCourt.label,
+        previousMatch: {
+          ...liveMatch,
+          teamA: [...liveMatch.teamA] as TeamPair,
+          teamB: [...liveMatch.teamB] as TeamPair,
+        },
+        createdRecordId: newRecord.id,
+        participantSnapshots,
+      };
 
       setMatches((prev) => [newRecord, ...prev]);
       setMembers((prev) =>
@@ -972,11 +1029,38 @@ export function useClubStore() {
 
       return {
         ok: true,
+        canUndoComplete: true,
         message: `${targetCourt.label} ${MATCH_TYPE_META[liveMatch.matchType].label} 경기 완료 — 기록 저장 및 대기열 복귀`,
       };
     },
     [courts, memberMap, setCourts, setMatches, setMembers],
   );
+
+  const undoLastCompletedMatch = useCallback((): ActionResult => {
+    const snapshot = lastCompletedUndoRef.current;
+    const latest = latestStateRef.current;
+    const validation = validateUndoCompletedMatch(snapshot, latest.courts, latest.queuedMemberIds);
+    if (!validation.ok || !snapshot) {
+      return { ok: false, message: validation.reason ?? '경기 완료를 되돌릴 수 없습니다.' };
+    }
+
+    const { nextCourts, nextMembers, nextMatches } = applyUndoCompletedMatch(
+      snapshot,
+      latest.courts,
+      latest.members,
+      latest.matches,
+    );
+
+    setCourts(nextCourts);
+    setMembers(nextMembers);
+    setMatches(nextMatches);
+    lastCompletedUndoRef.current = null;
+
+    return {
+      ok: true,
+      message: `${snapshot.courtLabel} 경기 완료를 되돌렸습니다.`,
+    };
+  }, [setCourts, setMatches, setMembers]);
 
   const cancelCourtMatch = useCallback(
     (courtId: string): ActionResult => {
@@ -1017,6 +1101,9 @@ export function useClubStore() {
 
   const deleteMatchRecord = useCallback(
     (matchId: string): ActionResult => {
+      if (lastCompletedUndoRef.current?.createdRecordId === matchId) {
+        lastCompletedUndoRef.current = null;
+      }
       setMatches((prev) => prev.filter((record) => record.id !== matchId));
       return { ok: true, message: '선택한 경기 기록을 삭제했습니다.' };
     },
@@ -1089,6 +1176,7 @@ export function useClubStore() {
    * 등록된 회원 명단은 그대로 유지하고 오늘의 출석, 휴식, 게임 수, 코트, 대기 경기, 경기 기록만 초기화합니다.
    */
   const endTodaySession = useCallback((): ActionResult => {
+    lastCompletedUndoRef.current = null;
     setCourts((prev) =>
       prev.map((court) => ({
         ...court,
@@ -1115,6 +1203,7 @@ export function useClubStore() {
 
   /** 테스트용 샘플 회원 16명(남 10, 여 6, S-G 8단계 급수 골고루)을 한 번에 세팅 */
   const loadSampleMembers16 = useCallback((): ActionResult => {
+    lastCompletedUndoRef.current = null;
     const now = Date.now();
     const freshMembers = createSampleMembers16(now).map((member) => ({
       ...member,
@@ -1142,6 +1231,7 @@ export function useClubStore() {
 
   /** 모든 회원·코트·대기 경기·경기 기록·설정을 완전히 초기화 */
   const resetAllData = useCallback((): ActionResult => {
+    lastCompletedUndoRef.current = null;
     setSettings(DEFAULT_CLUB_SETTINGS);
     setMembers([]);
     setCourts(createCourtsByCount(DEFAULT_CLUB_SETTINGS.courtCount));
@@ -1184,6 +1274,7 @@ export function useClubStore() {
         }
 
         const safeCourtCount = clampCourtCount(parsed.settings.courtCount || 2);
+        lastCompletedUndoRef.current = null;
         setSettings(
           migrateSettings({
             ...parsed.settings,
@@ -1244,6 +1335,7 @@ export function useClubStore() {
     cancelQueuedMatch,
     swapPlayers,
     completeCourtMatch,
+    undoLastCompletedMatch,
     cancelCourtMatch,
     updateMatchWinner,
     deleteMatchRecord,

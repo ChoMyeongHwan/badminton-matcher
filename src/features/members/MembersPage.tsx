@@ -111,6 +111,16 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
     () => bulkTargetMembers.filter((member) => member.isAttending).length,
     [bulkTargetMembers],
   );
+  const bulkBusyAttendingCount = useMemo(
+    () =>
+      bulkTargetMembers.filter(
+        (member) =>
+          member.isAttending &&
+          (store.playingMemberIds.has(member.id) || store.queuedMemberIds.has(member.id)),
+      ).length,
+    [bulkTargetMembers, store.playingMemberIds, store.queuedMemberIds],
+  );
+  const bulkUnmarkableCount = bulkAttendingCount - bulkBusyAttendingCount;
   const bulkScopeLabel = hasActiveFilters ? '필터 결과' : '전체 회원';
 
   const resetFilters = () => {
@@ -161,6 +171,13 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
     }
     if (bulkAttendingCount === 0) {
       onNotify({ ok: true, message: `${bulkScopeLabel}에 출석 중인 회원이 없습니다.` });
+      return;
+    }
+    if (bulkUnmarkableCount === 0 && bulkBusyAttendingCount > 0) {
+      onNotify({
+        ok: false,
+        message: `${bulkScopeLabel}의 출석 인원 ${bulkBusyAttendingCount}명이 모두 경기·예정 배정 중이라 해제할 수 없습니다.`,
+      });
       return;
     }
     setConfirmBulkUnmarkOpen(true);
@@ -655,13 +672,21 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
         open={confirmBulkUnmarkOpen}
         title={
           hasActiveFilters
-            ? `필터 결과 ${bulkAttendingCount}명의 출석을 해제할까요?`
-            : `전체 ${bulkAttendingCount}명의 출석을 해제할까요?`
+            ? `필터 결과 ${bulkUnmarkableCount}명의 출석을 해제할까요?`
+            : `전체 ${bulkUnmarkableCount}명의 출석을 해제할까요?`
         }
         description={
           hasActiveFilters
-            ? `현재 필터 조건에 해당하는 출석 회원 ${bulkAttendingCount}명을 미출석으로 전환합니다.\n진행 중인 경기나 예정 경기에 배정된 회원은 안전하게 유지됩니다.`
-            : `현재 출석 중인 전체 회원 ${bulkAttendingCount}명을 미출석으로 전환합니다.\n진행 중인 경기나 예정 경기에 배정된 회원은 안전하게 유지됩니다.`
+            ? `현재 필터된 ${filteredMembers.length}명 중 해제 가능한 ${bulkUnmarkableCount}명을 미출석으로 전환합니다.${
+                bulkBusyAttendingCount > 0
+                  ? `\n경기·예정 배정 중인 ${bulkBusyAttendingCount}명은 안전하게 유지됩니다.`
+                  : ''
+              }`
+            : `현재 출석 중인 회원 중 해제 가능한 ${bulkUnmarkableCount}명을 미출석으로 전환합니다.${
+                bulkBusyAttendingCount > 0
+                  ? `\n경기·예정 배정 중인 ${bulkBusyAttendingCount}명은 안전하게 유지됩니다.`
+                  : ''
+              }`
         }
         confirmLabel={hasActiveFilters ? '필터 출석 해제' : '전체 출석 해제'}
         tone="warning"

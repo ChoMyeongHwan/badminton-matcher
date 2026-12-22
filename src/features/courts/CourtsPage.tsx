@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowDown,
   ArrowLeftRight,
   LayoutGrid,
   ListOrdered,
@@ -9,6 +10,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { StatCard } from '@/components/ui/StatCard';
 import { CourtCard } from '@/features/courts/CourtCard';
 import { isSameSwapSlot } from '@/features/courts/swapSlot';
@@ -16,7 +18,7 @@ import { QueuedMatchCard } from '@/features/courts/QueuedMatchCard';
 import { WaitingQueuePanel } from '@/features/courts/WaitingQueuePanel';
 import type { ActionResult, ClubStore } from '@/hooks/useClubStore';
 import { cn } from '@/lib/cn';
-import type { MatchScore, RequestedMatchType, SwapSlot } from '@/types';
+import type { Court, MatchScore, RequestedMatchType, SwapSlot } from '@/types';
 
 export interface CourtsPageProps {
   store: ClubStore;
@@ -33,6 +35,8 @@ export function CourtsPage({
 }: CourtsPageProps) {
   const [now, setNow] = useState(() => Date.now());
   const [selectedSlot, setSelectedSlot] = useState<SwapSlot | null>(null);
+  const [cancelCourtTarget, setCancelCourtTarget] = useState<Court | null>(null);
+  const waitingSectionRef = useRef<HTMLDivElement | null>(null);
 
   // 실시간 MM:SS 코트 타이머 (1초 간격 갱신)
   useEffect(() => {
@@ -61,6 +65,11 @@ export function CourtsPage({
     male: store.waitingMembers.filter((member) => member.gender === 'M').length,
     female: store.waitingMembers.filter((member) => member.gender === 'F').length,
   };
+
+  const canCreateMD = waitingCounts.male >= 4;
+  const canCreateWD = waitingCounts.female >= 4;
+  const canCreateXD = waitingCounts.male >= 2 && waitingCounts.female >= 2;
+  const canCreateAUTO = waitingCounts.total >= 4;
 
   const firstIdleCourt = store.courts.find((court) => court.status === 'idle') ?? null;
 
@@ -118,6 +127,10 @@ export function CourtsPage({
     setSelectedSlot(null);
   };
 
+  const handleScrollToWaiting = () => {
+    waitingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const handleCreateMatch = (requestedType: RequestedMatchType) => {
     setSelectedSlot(null);
     onNotify(store.createMatch(requestedType));
@@ -149,12 +162,35 @@ export function CourtsPage({
 
   const handleCompleteMatch = (courtId: string, score?: MatchScore) => {
     setSelectedSlot(null);
-    onNotify(store.completeCourtMatch(courtId, score));
+    const result = store.completeCourtMatch(courtId, score);
+    if (result.ok && result.canUndoComplete) {
+      onNotify({
+        ...result,
+        action: {
+          label: '되돌리기',
+          onClick: () => onNotify(store.undoLastCompletedMatch()),
+        },
+      });
+      return;
+    }
+    onNotify(result);
   };
 
-  const handleCancelMatch = (courtId: string) => {
+  const handleRequestCancelMatch = (courtId: string) => {
+    const target = store.courts.find((court) => court.id === courtId) ?? null;
+    if (!target?.currentMatch) {
+      return;
+    }
+    setCancelCourtTarget(target);
+  };
+
+  const handleConfirmCancelMatch = () => {
+    if (!cancelCourtTarget) {
+      return;
+    }
     setSelectedSlot(null);
-    onNotify(store.cancelCourtMatch(courtId));
+    onNotify(store.cancelCourtMatch(cancelCourtTarget.id));
+    setCancelCourtTarget(null);
   };
 
   const handleToggleResting = (memberId: string) => {
@@ -201,10 +237,10 @@ export function CourtsPage({
         </section>
       )}
 
-      {/* 모바일 전용 1줄 컴팩트 현황 바 (첫 화면에서 매치 생성 + 1번 코트 바로 노출) */}
+      {/* 모바일 전용 1줄 컴팩트 현황 바 */}
       <section
         aria-label="실시간 모임 요약"
-        className="grid grid-cols-4 gap-1.5 rounded-2xl border-2 border-slate-300 bg-white p-2 shadow-2xs md:hidden"
+        className="grid grid-cols-4 gap-1.5 rounded-2xl border-2 border-slate-200 bg-white p-2 shadow-2xs md:hidden"
       >
         <div className="rounded-xl bg-court-soft px-2 py-2 text-center">
           <div className="text-[10px] font-bold text-court-strong">가동 코트</div>
@@ -266,13 +302,13 @@ export function CourtsPage({
         />
       </section>
 
-      {/* 탭-투-스왑 활성 안내 배너 */}
+      {/* 탭-투-스왑 활성 안내 배너 + 대기 선수 바로가기 */}
       {activeSelectedSlot && selectedMember && (
         <div
           role="status"
-          className="sticky top-16 z-20 flex items-center justify-between gap-3 rounded-2xl border-2 border-volt bg-arena-ink px-4 py-3 text-white shadow-xl md:top-3"
+          className="sticky top-16 z-20 flex flex-col gap-2.5 rounded-2xl border-2 border-volt bg-arena-ink px-4 py-3 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between md:top-3"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-volt text-arena-ink">
               <ArrowLeftRight className="h-5 w-5" />
             </span>
@@ -281,29 +317,48 @@ export function CourtsPage({
                 교체 선택: {selectedMember.name}
               </p>
               <p className="text-xs font-semibold text-slate-200">
-                바꿀 다른 경기 선수나 아래 대기 선수를 탭하세요
+                바꿀 다른 경기 선수나 대기 선수를 탭하세요
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setSelectedSlot(null)}
-            className="flex min-h-[42px] shrink-0 items-center gap-1 rounded-xl border border-arena-line bg-arena-panel px-3 text-xs font-black text-white hover:bg-slate-800"
+          <div
+            className={cn(
+              'grid gap-2 sm:flex sm:shrink-0 sm:items-center',
+              waitingCounts.total > 0 ? 'grid-cols-2' : 'grid-cols-1',
+            )}
           >
-            <X className="h-4 w-4" />
-            취소
-          </button>
+            {waitingCounts.total > 0 && (
+              <button
+                type="button"
+                onClick={handleScrollToWaiting}
+                className="flex min-h-[40px] items-center justify-center gap-1 rounded-xl bg-volt px-3 text-xs font-black text-arena-ink hover:bg-volt-strong active:scale-[0.97]"
+              >
+                <ArrowDown className="h-3.5 w-3.5" />
+                대기 선수 보기
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setSelectedSlot(null)}
+              className="flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-arena-line bg-arena-panel px-3 text-xs font-black text-white hover:bg-slate-800"
+            >
+              <X className="h-4 w-4" />
+              취소
+            </button>
+          </div>
         </div>
       )}
 
-      {/* 원터치 매치 생성 4버튼 데크 */}
+      {/* 원터치 매치 생성 4버튼 데크 (인원 부족 버튼 사전 비활성 시각화) */}
       <section
         aria-label="매치 생성"
         className="rounded-2xl border-2 border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs space-y-2.5 sm:space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm sm:text-base font-black text-arena-ink">매치 생성</h3>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-sm sm:text-base font-black text-arena-ink whitespace-nowrap">
+              매치 생성
+            </h3>
             <span
               className={cn(
                 'rounded-lg px-2.5 py-0.5 text-xs font-black',
@@ -325,75 +380,87 @@ export function CourtsPage({
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
           <button
             type="button"
+            aria-disabled={!canCreateMD}
             onClick={() => handleCreateMatch('MD')}
             className={cn(
-              'flex min-h-[52px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center shadow-xs transition-all active:scale-[0.97]',
-              waitingCounts.male >= 4
-                ? 'border-blue-700 bg-blue-600 text-white hover:bg-blue-700'
-                : 'border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100',
+              'flex min-h-[56px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center transition-all active:scale-[0.97]',
+              canCreateMD
+                ? 'border-blue-700 bg-blue-600 text-white shadow-xs hover:bg-blue-700'
+                : 'border-dashed border-slate-300 bg-slate-100/80 text-slate-500 opacity-75 hover:bg-slate-100',
             )}
           >
             <span className="text-sm font-black">남복 생성</span>
             <span className="text-[11px] font-bold opacity-90 tabular-nums">
-              남 4명 ({waitingCounts.male}명 대기)
+              {canCreateMD
+                ? `남 4명 (${waitingCounts.male}명 대기)`
+                : `인원 부족 (남 ${4 - waitingCounts.male}명 필요)`}
             </span>
           </button>
 
           <button
             type="button"
+            aria-disabled={!canCreateWD}
             onClick={() => handleCreateMatch('WD')}
             className={cn(
-              'flex min-h-[52px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center shadow-xs transition-all active:scale-[0.97]',
-              waitingCounts.female >= 4
-                ? 'border-rose-700 bg-rose-600 text-white hover:bg-rose-700'
-                : 'border-rose-200 bg-rose-50 text-rose-900 hover:bg-rose-100',
+              'flex min-h-[56px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center transition-all active:scale-[0.97]',
+              canCreateWD
+                ? 'border-rose-700 bg-rose-600 text-white shadow-xs hover:bg-rose-700'
+                : 'border-dashed border-slate-300 bg-slate-100/80 text-slate-500 opacity-75 hover:bg-slate-100',
             )}
           >
             <span className="text-sm font-black">여복 생성</span>
             <span className="text-[11px] font-bold opacity-90 tabular-nums">
-              여 4명 ({waitingCounts.female}명 대기)
+              {canCreateWD
+                ? `여 4명 (${waitingCounts.female}명 대기)`
+                : `인원 부족 (여 ${4 - waitingCounts.female}명 필요)`}
             </span>
           </button>
 
           <button
             type="button"
+            aria-disabled={!canCreateXD}
             onClick={() => handleCreateMatch('XD')}
             className={cn(
-              'flex min-h-[52px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center shadow-xs transition-all active:scale-[0.97]',
-              waitingCounts.male >= 2 && waitingCounts.female >= 2
-                ? 'border-violet-700 bg-violet-600 text-white hover:bg-violet-700'
-                : 'border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100',
+              'flex min-h-[56px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center transition-all active:scale-[0.97]',
+              canCreateXD
+                ? 'border-violet-700 bg-violet-600 text-white shadow-xs hover:bg-violet-700'
+                : 'border-dashed border-slate-300 bg-slate-100/80 text-slate-500 opacity-75 hover:bg-slate-100',
             )}
           >
             <span className="text-sm font-black">혼복 생성</span>
             <span className="text-[11px] font-bold opacity-90 tabular-nums">
-              남2·여2 ({waitingCounts.male}/{waitingCounts.female})
+              {canCreateXD
+                ? `남2·여2 (${waitingCounts.male}/${waitingCounts.female})`
+                : `인원 부족 (남 ${waitingCounts.male}/2 · 여 ${waitingCounts.female}/2)`}
             </span>
           </button>
 
           <button
             type="button"
+            aria-disabled={!canCreateAUTO}
             onClick={() => handleCreateMatch('AUTO')}
             className={cn(
-              'flex min-h-[52px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center shadow-xs transition-all active:scale-[0.97]',
-              waitingCounts.total >= 4
-                ? 'border-court-strong bg-court text-white hover:bg-court-strong'
-                : 'border-slate-300 bg-slate-100 text-slate-600 hover:bg-slate-200',
+              'flex min-h-[56px] flex-col items-center justify-center rounded-xl border-2 px-3 py-2 text-center transition-all active:scale-[0.97]',
+              canCreateAUTO
+                ? 'border-court-strong bg-court text-white shadow-xs hover:bg-court-strong'
+                : 'border-dashed border-slate-300 bg-slate-100/80 text-slate-500 opacity-75 hover:bg-slate-100',
             )}
           >
             <span className="inline-flex items-center gap-1 text-sm font-black">
               <Sparkles className="h-4 w-4" />
               자동 매칭
             </span>
-            <span className="text-[11px] font-bold opacity-90">종목·실력 자동 맞춤</span>
+            <span className="text-[11px] font-bold opacity-90 tabular-nums">
+              {canCreateAUTO ? '종목·실력 자동 맞춤' : `인원 부족 (${waitingCounts.total}/4명)`}
+            </span>
           </button>
         </div>
       </section>
 
       {/* 1. 코트 보드 (1-6개 코트) */}
       <section aria-label="코트 현황" className="space-y-3">
-        <div className="flex items-center justify-between gap-2 px-1">
-          <h3 className="text-base font-black text-arena-ink">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
+          <h3 className="text-base font-black text-arena-ink whitespace-nowrap">
             코트 현황 ({store.activeCourtCount}/{store.courts.length})
           </h3>
           <span className="text-xs font-bold text-slate-500">
@@ -418,7 +485,7 @@ export function CourtsPage({
               onAutoMatch={handleAutoMatchCourt}
               onDeployNextQueue={handleDeployNextQueueToCourt}
               onCompleteMatch={handleCompleteMatch}
-              onCancelMatch={handleCancelMatch}
+              onCancelMatch={handleRequestCancelMatch}
             />
           ))}
         </div>
@@ -427,8 +494,8 @@ export function CourtsPage({
       {/* 2. 다음 예정 경기 목록 (Queue) */}
       <section aria-label="다음 예정 경기" className="space-y-3">
         <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <h3 className="text-base font-black text-arena-ink">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-base font-black text-arena-ink whitespace-nowrap">
               다음 예정 경기 ({store.queuedMatches.length})
             </h3>
             {store.queuedMatches.length > 0 && firstIdleCourt && (
@@ -468,15 +535,34 @@ export function CourtsPage({
       </section>
 
       {/* 3. 하단 대기 중인 선수 목록 */}
-      <WaitingQueuePanel
-        waitingMembers={store.waitingMembers}
-        restingMembers={store.restingMembers}
-        now={now}
-        isSwapMode={activeSelectedSlot !== null}
-        selectedMemberName={selectedMember?.name ?? null}
-        onSelectForSwap={handleSelectWaitingForSwap}
-        onToggleResting={handleToggleResting}
-        onGoToMembers={onGoToMembers}
+      <div ref={waitingSectionRef} className="scroll-mt-24">
+        <WaitingQueuePanel
+          waitingMembers={store.waitingMembers}
+          restingMembers={store.restingMembers}
+          now={now}
+          isSwapMode={activeSelectedSlot !== null}
+          selectedMemberName={selectedMember?.name ?? null}
+          onSelectForSwap={handleSelectWaitingForSwap}
+          onToggleResting={handleToggleResting}
+          onGoToMembers={onGoToMembers}
+        />
+      </div>
+
+      {/* 진행 중 경기 취소 확인 모달 */}
+      <ConfirmModal
+        open={cancelCourtTarget !== null}
+        title={
+          cancelCourtTarget
+            ? `${cancelCourtTarget.label} 진행 중인 경기를 취소할까요?`
+            : '진행 중인 경기를 취소할까요?'
+        }
+        description={
+          '배정된 4명의 선수가 경기 수 증가 없이 대기 선수 목록으로 복귀합니다.\n경과 시간과 입력 중인 점수는 삭제됩니다.'
+        }
+        confirmLabel="경기 취소"
+        tone="danger"
+        onConfirm={handleConfirmCancelMatch}
+        onCancel={() => setCancelCourtTarget(null)}
       />
     </div>
   );

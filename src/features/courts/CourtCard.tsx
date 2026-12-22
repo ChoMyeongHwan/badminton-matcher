@@ -57,7 +57,7 @@ export function PlayerSlotButton({
       onClick={() => onSelectSlot(slot)}
       aria-pressed={isSelected}
       className={cn(
-        'flex min-h-[54px] w-full items-center justify-between gap-2 rounded-xl border-2 px-3 py-2 text-left shadow-2xs transition-all active:scale-[0.98]',
+        'flex min-h-[60px] w-full flex-col justify-center gap-1 rounded-xl border-2 px-3 py-2 text-left shadow-2xs transition-all active:scale-[0.98]',
         isSelected
           ? 'border-amber-500 bg-amber-100 ring-2 ring-amber-400'
           : isSwapTarget
@@ -65,36 +65,44 @@ export function PlayerSlotButton({
             : 'border-slate-200 bg-white hover:border-slate-400',
       )}
     >
-      <div className="flex items-center gap-2 min-w-0">
-        <span
-          className={cn(
-            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-[11px] font-black',
-            genderMeta.badgeClass,
-          )}
-        >
-          {genderMeta.short}
-        </span>
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate text-sm sm:text-base font-black text-arena-ink">
-              {member.name}
-            </span>
-            {isSelected && (
-              <span className="shrink-0 rounded bg-amber-600 px-1.5 py-0.5 text-[10px] font-black text-white">
-                교체 선택
-              </span>
+      {/* 1행: 성별 + 한글 이름 최우선 표시 + 급수 배지 (이름 말줄임 방지) */}
+      <div className="flex w-full items-center justify-between gap-2 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className={cn(
+              'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-[11px] font-black',
+              genderMeta.badgeClass,
             )}
-          </div>
-          <span className="text-[11px] font-bold text-slate-500 tabular-nums">
-            {formatSkillScore(member.skillScore)}점
+          >
+            {genderMeta.short}
+          </span>
+          <span className="truncate text-sm sm:text-base font-black text-arena-ink">
+            {member.name}
           </span>
         </div>
+
+        {showGrade && (
+          <div className="shrink-0">
+            <GradeBadge grade={member.grade} size="sm" />
+          </div>
+        )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-1">
-        {showGrade && <GradeBadge grade={member.grade} size="sm" />}
+      {/* 2행: 실력 점수 + 교체 상태 표시 (이름과 가로 폭 경쟁 제거) */}
+      <div className="flex w-full items-center justify-between gap-2 pl-8">
+        <span className="text-[11px] font-bold text-slate-500 tabular-nums whitespace-nowrap">
+          {formatSkillScore(member.skillScore)}점
+        </span>
+        {isSelected && (
+          <span className="inline-flex shrink-0 items-center rounded-md bg-amber-600 px-1.5 py-0.5 text-[10px] font-black text-white whitespace-nowrap">
+            교체 선택 중
+          </span>
+        )}
         {isSwapTarget && (
-          <ArrowLeftRight className="h-3.5 w-3.5 text-court" aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-court-soft px-1.5 py-0.5 text-[10px] font-black text-court-strong whitespace-nowrap">
+            <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />
+            교체 가능
+          </span>
         )}
       </div>
     </button>
@@ -235,7 +243,7 @@ export function CourtCard({
                   {formatSkillScore(balance.teamAAvg)}
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
                 {([0, 1] as const).map((slotIndex) => (
                   <PlayerSlotButton
                     key={`a-${slotIndex}`}
@@ -273,7 +281,7 @@ export function CourtCard({
                   {formatSkillScore(balance.teamBAvg)}
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
                 {([0, 1] as const).map((slotIndex) => (
                   <PlayerSlotButton
                     key={`b-${slotIndex}`}
@@ -412,16 +420,17 @@ export function CourtCard({
 
             <button
               type="button"
+              aria-disabled={waitingTotalCount < 4}
               onClick={() => onAutoMatch(court.id, 'AUTO')}
               className={cn(
-                'flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-black shadow-sm transition-all active:scale-[0.98]',
+                'flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-black transition-all active:scale-[0.98]',
                 waitingTotalCount >= 4
-                  ? 'bg-court text-white hover:bg-court-strong'
-                  : 'bg-slate-200 text-slate-600 hover:bg-slate-300',
+                  ? 'bg-court text-white shadow-sm hover:bg-court-strong'
+                  : 'border-2 border-dashed border-slate-300 bg-slate-100/80 text-slate-500 opacity-75 hover:bg-slate-100',
               )}
             >
               <Sparkles className="h-5 w-5" />
-              이 코트에 자동 매칭
+              {waitingTotalCount >= 4 ? '이 코트에 자동 매칭' : `대기 인원 부족 (${waitingTotalCount}/4명)`}
             </button>
           </div>
         </div>

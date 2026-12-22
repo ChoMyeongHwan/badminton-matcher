@@ -79,7 +79,7 @@ export function QueuedMatchCard({
               {formatSkillScore(balance.teamAAvg)}
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2 gap-2">
             {([0, 1] as const).map((slotIndex) => (
               <PlayerSlotButton
                 key={`qa-${slotIndex}`}
@@ -113,7 +113,7 @@ export function QueuedMatchCard({
               {formatSkillScore(balance.teamBAvg)}
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2 gap-2">
             {([0, 1] as const).map((slotIndex) => (
               <PlayerSlotButton
                 key={`qb-${slotIndex}`}
@@ -138,12 +138,13 @@ export function QueuedMatchCard({
       <div className="flex items-center gap-2 pt-1">
         <button
           type="button"
+          aria-disabled={!canDeploy}
           onClick={() => onDeploy(queuedMatch.id)}
           className={cn(
-            'flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-black shadow-xs transition-all active:scale-[0.98]',
+            'flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-black transition-all active:scale-[0.98]',
             canDeploy
-              ? 'bg-court text-white hover:bg-court-strong'
-              : 'bg-slate-200 text-slate-600 hover:bg-slate-300',
+              ? 'bg-court text-white shadow-xs hover:bg-court-strong'
+              : 'border-2 border-dashed border-slate-300 bg-slate-100/80 text-slate-500 opacity-75 hover:bg-slate-100',
           )}
         >
           <ArrowUpRight className="h-5 w-5" />
