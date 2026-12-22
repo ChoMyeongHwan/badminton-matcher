@@ -2,9 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   Check,
   ClipboardPaste,
-  PauseCircle,
   Pencil,
-  PlayCircle,
   RotateCcw,
   Search,
   Trash2,
@@ -510,20 +508,20 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                     : 'border-slate-200 bg-white',
                 )}
               >
-                {/* 좌측 출석 토글 전용 버튼 (중첩 버튼 없는 순수 인터랙션 영역) */}
+                {/* 좌측 출석 토글 전용 버튼 (360px 모바일에서도 출석/미출석 전환 시 폭·높이 흔들림 없음) */}
                 <button
                   type="button"
                   aria-pressed={member.isAttending}
                   aria-label={`${member.name} 출석 ${member.isAttending ? 'ON' : 'OFF'} 전환`}
                   onClick={() => onNotify(store.toggleAttendance(member.id))}
                   className={cn(
-                    'flex min-w-0 flex-1 items-center gap-3 rounded-l-[14px] p-3.5 text-left transition-colors active:scale-[0.99]',
+                    'flex min-w-0 flex-1 items-center gap-2.5 rounded-l-[14px] py-3 pl-3 pr-2 sm:gap-3 sm:p-3.5 text-left transition-colors active:scale-[0.99]',
                     member.isAttending ? 'hover:bg-court-soft' : 'hover:bg-slate-50',
                   )}
                 >
                   <div
                     className={cn(
-                      'flex min-h-[52px] min-w-[66px] shrink-0 flex-col items-center justify-center rounded-xl border-2 px-2 text-[11px] font-black transition-colors',
+                      'flex h-10 w-[68px] shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 text-xs font-black transition-colors',
                       member.isAttending
                         ? 'border-court-strong bg-court text-white shadow-xs'
                         : 'border-slate-300 bg-slate-100 text-slate-500',
@@ -531,7 +529,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                   >
                     {member.isAttending ? (
                       <>
-                        <Check className="h-4 w-4 stroke-[3]" />
+                        <Check className="h-3.5 w-3.5 shrink-0 stroke-[3]" />
                         <span>출석</span>
                       </>
                     ) : (
@@ -539,9 +537,9 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                     )}
                   </div>
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="truncate text-base font-black text-arena-ink">
+                      <span className="truncate text-sm sm:text-base font-black text-arena-ink">
                         {member.name}
                       </span>
                       <span
@@ -588,7 +586,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                         </span>
                       )}
                       {!isPlaying && !isQueued && member.isAttending && member.isResting && (
-                        <span className="rounded-md border border-slate-300 bg-slate-200/90 px-1.5 py-0.5 text-[11px] font-black text-slate-700">
+                        <span className="rounded-md border border-bench-border bg-bench-soft px-1.5 py-0.5 text-[11px] font-black text-bench">
                           휴식 중
                         </span>
                       )}
@@ -596,33 +594,13 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                   </div>
                 </button>
 
-                {/* 우측 개별 액션 버튼 그룹 */}
-                <div className="flex shrink-0 items-center gap-1 pr-3 py-2">
-                  {member.isAttending && !isPlaying && !isQueued && (
-                    <button
-                      type="button"
-                      onClick={() => onNotify(store.toggleResting(member.id))}
-                      aria-label={member.isResting ? `${member.name} 복귀` : `${member.name} 잠시 휴식`}
-                      title={member.isResting ? '대기열 복귀' : '잠시 휴식'}
-                      className={cn(
-                        'flex h-11 w-11 items-center justify-center rounded-xl border transition-colors',
-                        member.isResting
-                          ? 'border-teal-300 bg-court-soft text-court-strong hover:bg-teal-100'
-                          : 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200',
-                      )}
-                    >
-                      {member.isResting ? (
-                        <PlayCircle className="h-4 w-4" />
-                      ) : (
-                        <PauseCircle className="h-4 w-4" />
-                      )}
-                    </button>
-                  )}
+                {/* 우측 개별 액션 버튼 그룹 (휴식 제어는 코트 매칭 탭으로 일원화해 출석 전환 시 레이아웃 폭 고정) */}
+                <div className="flex shrink-0 items-center gap-1 pr-2.5 sm:pr-3 py-2">
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(member)}
                     aria-label={`${member.name} 수정`}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-200"
+                    className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-200"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
@@ -630,7 +608,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                     type="button"
                     onClick={() => setDeleteTarget(member)}
                     aria-label={`${member.name} 삭제`}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                    className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

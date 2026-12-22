@@ -17,6 +17,14 @@
   --color-court-strong: #0f766e;
   --color-court-soft: #eafbf8;
   --color-court-border: #5eead4;
+
+  /* Sideline Bench / Resting Accent (Harmonized Midnight Steel-Navy) */
+  --color-bench: #334e7b;
+  --color-bench-deep: #15233c;
+  --color-bench-card: #1d2f50;
+  --color-bench-line: #324a74;
+  --color-bench-soft: #e9f0fa;
+  --color-bench-border: #adc2e2;
 }
 
 @layer base {

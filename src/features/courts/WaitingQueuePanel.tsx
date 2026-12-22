@@ -223,9 +223,9 @@ export function WaitingQueuePanel({
                   type="button"
                   onClick={() => onToggleResting(member.id)}
                   aria-label={`${member.name} 잠시 휴식`}
-                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-black text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-200 active:scale-[0.96]"
+                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-bench-border bg-bench-soft px-3 py-1.5 text-xs font-black text-bench shadow-2xs transition-colors hover:border-bench hover:bg-bench hover:text-white active:scale-[0.96]"
                 >
-                  <PauseCircle className="h-3.5 w-3.5 text-slate-600" />
+                  <PauseCircle className="h-3.5 w-3.5 shrink-0" />
                   휴식
                 </button>
               </article>
@@ -234,15 +234,23 @@ export function WaitingQueuePanel({
         </div>
       )}
 
-      {/* 잠시 휴식 중인 선수 목록 */}
+      {/* 잠시 휴식 중인 선수 목록 (코트 볼트 벤치 존 — 대기열과 시각적 명확 분리) */}
       {restingMembers.length > 0 && (
-        <div className="border-t border-slate-200 bg-slate-100/80 px-4 py-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-black text-slate-700">
-              잠시 휴식 중 ({restingMembers.length}명) — 탭하면 대기열로 복귀
-            </p>
+        <div className="border-t-2 border-bench-line bg-bench-deep px-4 py-4 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-bench-card text-teal-300 ring-1 ring-bench-line">
+                <PauseCircle className="h-3.5 w-3.5" />
+              </span>
+              <p className="text-xs sm:text-sm font-black text-white">
+                잠시 휴식 중 ({restingMembers.length}명)
+              </p>
+            </div>
+            <span className="text-[11px] font-bold text-slate-300">
+              선수 칩을 탭하면 대기열로 복귀합니다
+            </span>
           </div>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {restingMembers.map((member) => {
               const genderMeta = GENDER_META[member.gender];
               return (
@@ -250,19 +258,23 @@ export function WaitingQueuePanel({
                   key={member.id}
                   type="button"
                   onClick={() => onToggleResting(member.id)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-black text-arena-ink shadow-2xs hover:border-court hover:bg-court-soft active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-bench-line bg-bench-card px-3 text-xs font-black text-white shadow-xs transition-all hover:border-volt hover:bg-arena-ink active:scale-[0.97]"
                 >
-                  <PlayCircle className="h-4 w-4 text-court" />
+                  <PlayCircle className="h-4 w-4 shrink-0 text-volt" />
                   <span>{member.name}</span>
                   <span
                     className={cn(
-                      'rounded border px-1 py-0.5 text-[10px] font-black',
-                      genderMeta.badgeClass,
+                      'rounded border px-1.5 py-0.5 text-[10px] font-black',
+                      member.gender === 'M'
+                        ? 'border-blue-400/40 bg-blue-500/20 text-blue-200'
+                        : 'border-rose-400/40 bg-rose-500/20 text-rose-200',
                     )}
                   >
                     {genderMeta.short}
                   </span>
-                  <span className="text-court-strong">복귀</span>
+                  <span className="rounded-md bg-volt px-1.5 py-0.5 text-[11px] font-black text-arena-ink">
+                    복귀
+                  </span>
                 </button>
               );
             })}
