@@ -24,6 +24,7 @@ import {
   generateBalancedMatch,
   sortWaitingMembers,
 } from '@/utils/matchingEngine';
+import { applyBulkAttendanceUpdate } from '@/utils/memberAttendance';
 import type {
   ClubBackupPayload,
   ClubSettings,
@@ -309,13 +310,14 @@ export function useClubStore() {
         return { ok: false, message: '회원 이름을 입력해 주세요.' };
       }
 
+      const shouldAttend = input.isAttending ?? false;
       const newMember: Member = {
         id: createId('m'),
         name: trimmedName,
         gender: input.gender,
         grade: input.grade,
         skillScore: normalizeSkillScore(input.skillScore),
-        isAttending: true,
+        isAttending: shouldAttend,
         isResting: false,
         gamesPlayed: 0,
         lastPlayedAt: null,
@@ -324,7 +326,12 @@ export function useClubStore() {
       };
 
       setMembers((prev) => [newMember, ...prev]);
-      return { ok: true, message: `${trimmedName} 회원을 등록하고 출석 처리했습니다.` };
+      return {
+        ok: true,
+        message: shouldAttend
+          ? `${trimmedName} 회원을 등록하고 출석 처리했습니다.`
+          : `${trimmedName} 회원을 명단에 등록했습니다. (미출석)`,
+      };
     },
     [setMembers],
   );
@@ -502,28 +509,64 @@ export function useClubStore() {
     [memberMap, playingMemberIds, queuedMemberIds, setMembers],
   );
 
-  const setAllAttendance = useCallback(
-    (attending: boolean): ActionResult => {
-      setMembers((prev) =>
-        prev.map((member) => {
-          if (!attending && busyMemberIds.has(member.id)) {
-            return member;
-          }
-          return {
-            ...member,
-            isAttending: attending,
-            isResting: false,
-          };
-        }),
+  const setMembersAttendance = useCallback(
+    (memberIds: readonly string[], attending: boolean, scopeLabel = '선택 대상'): ActionResult => {
+      if (memberIds.length === 0) {
+        return { ok: false, message: '적용할 대상 회원이 없습니다.' };
+      }
+
+      const targetSet = new Set(memberIds);
+      const { nextMembers, changedCount, skippedBusyCount } = applyBulkAttendanceUpdate(
+        members,
+        targetSet,
+        attending,
+        busyMemberIds,
       );
+
+      setMembers(nextMembers);
+
+      if (attending) {
+        if (changedCount === 0) {
+          return { ok: true, message: `${scopeLabel} ${targetSet.size}명이 이미 출석 상태입니다.` };
+        }
+        return {
+          ok: true,
+          message: `${scopeLabel} ${changedCount}명을 출석 처리했습니다.`,
+        };
+      }
+
+      if (changedCount === 0 && skippedBusyCount > 0) {
+        return {
+          ok: false,
+          message: `경기·예정 배정 중인 ${skippedBusyCount}명은 출석을 해제할 수 없습니다.`,
+        };
+      }
+      if (changedCount === 0) {
+        return { ok: true, message: `${scopeLabel}에 출석 해제할 회원이 없습니다.` };
+      }
+      if (skippedBusyCount > 0) {
+        return {
+          ok: true,
+          message: `${scopeLabel} ${changedCount}명 출석 해제 (경기·예정 ${skippedBusyCount}명 제외)`,
+        };
+      }
       return {
         ok: true,
-        message: attending
-          ? '전체 회원을 출석 처리했습니다.'
-          : '경기·대기열에 배정된 회원을 제외하고 출석을 해제했습니다.',
+        message: `${scopeLabel} ${changedCount}명의 출석을 해제했습니다.`,
       };
     },
-    [busyMemberIds, setMembers],
+    [busyMemberIds, members, setMembers],
+  );
+
+  const setAllAttendance = useCallback(
+    (attending: boolean): ActionResult => {
+      return setMembersAttendance(
+        members.map((member) => member.id),
+        attending,
+        '전체 회원',
+      );
+    },
+    [members, setMembersAttendance],
   );
 
   /**
@@ -1089,9 +1132,11 @@ export function useClubStore() {
     );
     setQueuedMatches([]);
     setMatches([]);
+    const attendingCount = freshMembers.filter((m) => m.isAttending).length;
+    const absentCount = freshMembers.length - attendingCount;
     return {
       ok: true,
-      message: '테스트용 샘플 회원 16명(남 10 / 여 6 · S-G 급수)을 불러왔습니다.',
+      message: `샘플 회원 ${freshMembers.length}명(남 10 / 여 6 · ${attendingCount}명 출석 · ${absentCount}명 미출석)을 불러왔습니다.`,
     };
   }, [setCourts, setMatches, setMembers, setQueuedMatches]);
 
@@ -1191,6 +1236,7 @@ export function useClubStore() {
     toggleAttendance,
     applyQuickAttendance,
     toggleResting,
+    setMembersAttendance,
     setAllAttendance,
     createMatch,
     autoMatchCourt,

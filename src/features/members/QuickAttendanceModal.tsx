@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   ClipboardPaste,
   SlidersHorizontal,
@@ -15,6 +16,7 @@ import {
 } from '@/constants/matchTypes';
 import type { QuickAttendanceInput } from '@/hooks/useClubStore';
 import { cn } from '@/lib/cn';
+import { classifyQuickAttendanceNames, parsePastedNames } from '@/utils/memberAttendance';
 import type { Gender, Member, MemberFormInput, SkillGrade } from '@/types';
 
 interface UnregisteredDraft {
@@ -23,38 +25,14 @@ interface UnregisteredDraft {
   grade: SkillGrade;
 }
 
+/**
+ * 시트 헤더·오타가 실수로 일괄 등록되지 않도록 미등록 이름은 기본 체크 OFF로 시작합니다.
+ */
 const DEFAULT_DRAFT: UnregisteredDraft = {
-  include: true,
+  include: false,
   gender: 'M',
   grade: 'C',
 };
-
-/**
- * 구글 스프레드시트 열/행 복사 또는 쉼표 구분 명단을 이름 배열로 파싱합니다.
- */
-function parsePastedNames(raw: string): string[] {
-  const tokens = raw.split(/[\r\n,\t;]+/);
-  const seen = new Set<string>();
-  const result: string[] = [];
-
-  for (const token of tokens) {
-    const cleaned = token
-      .trim()
-      .replace(/^\d+[.)]\s*/, '')
-      .replace(/^[-*•]\s*/, '')
-      .trim();
-    if (!cleaned) {
-      continue;
-    }
-    const key = cleaned.toLowerCase();
-    if (!seen.has(key)) {
-      seen.add(key);
-      result.push(cleaned);
-    }
-  }
-
-  return result;
-}
 
 export interface QuickAttendanceModalProps {
   members: Member[];
@@ -72,6 +50,7 @@ export function QuickAttendanceModal({
   const [rawText, setRawText] = useState('');
   const [markUnmatchedAbsent, setMarkUnmatchedAbsent] = useState(false);
   const [draftMap, setDraftMap] = useState<Record<string, UnregisteredDraft>>({});
+  const [selectedAmbiguousIds, setSelectedAmbiguousIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -85,35 +64,30 @@ export function QuickAttendanceModal({
 
   const parsedNames = useMemo(() => parsePastedNames(rawText), [rawText]);
 
-  const { matchedMembers, unregisteredNames } = useMemo(() => {
-    const byName = new Map<string, Member[]>();
-    for (const member of members) {
-      const key = member.name.trim().toLowerCase();
-      const existing = byName.get(key) ?? [];
-      existing.push(member);
-      byName.set(key, existing);
-    }
+  const { matchedMembers, ambiguousGroups, unregisteredNames } = useMemo(
+    () => classifyQuickAttendanceNames(members, parsedNames),
+    [members, parsedNames],
+  );
 
-    const matched: Member[] = [];
-    const matchedIds = new Set<string>();
-    const unregistered: string[] = [];
-
-    for (const name of parsedNames) {
-      const candidates = byName.get(name.toLowerCase());
-      if (candidates && candidates.length > 0) {
-        for (const candidate of candidates) {
-          if (!matchedIds.has(candidate.id)) {
-            matchedIds.add(candidate.id);
-            matched.push(candidate);
-          }
+  const selectedAmbiguousMembers = useMemo(() => {
+    const picked: Member[] = [];
+    for (const group of ambiguousGroups) {
+      for (const candidate of group.candidates) {
+        if (selectedAmbiguousIds[candidate.id]) {
+          picked.push(candidate);
         }
-      } else {
-        unregistered.push(name);
       }
     }
+    return picked;
+  }, [ambiguousGroups, selectedAmbiguousIds]);
 
-    return { matchedMembers: matched, unregisteredNames: unregistered };
-  }, [members, parsedNames]);
+  const totalMatchedIds = useMemo(
+    () => [
+      ...matchedMembers.map((member) => member.id),
+      ...selectedAmbiguousMembers.map((member) => member.id),
+    ],
+    [matchedMembers, selectedAmbiguousMembers],
+  );
 
   const getDraft = (name: string): UnregisteredDraft => draftMap[name] ?? DEFAULT_DRAFT;
 
@@ -127,6 +101,26 @@ export function QuickAttendanceModal({
     }));
   };
 
+  const toggleAllUnregistered = (include: boolean) => {
+    setDraftMap((prev) => {
+      const next = { ...prev };
+      for (const name of unregisteredNames) {
+        next[name] = {
+          ...(next[name] ?? DEFAULT_DRAFT),
+          include,
+        };
+      }
+      return next;
+    });
+  };
+
+  const toggleAmbiguousMember = (memberId: string) => {
+    setSelectedAmbiguousIds((prev) => ({
+      ...prev,
+      [memberId]: !prev[memberId],
+    }));
+  };
+
   const selectedNewMembers: MemberFormInput[] = useMemo(() => {
     return unregisteredNames
       .filter((name) => (draftMap[name] ?? DEFAULT_DRAFT).include)
@@ -137,18 +131,22 @@ export function QuickAttendanceModal({
           gender: draft.gender,
           grade: draft.grade,
           skillScore: getDefaultSkillScore(draft.grade),
+          isAttending: true,
         };
       });
   }, [draftMap, unregisteredNames]);
 
-  const canApplyAny = matchedMembers.length > 0 || selectedNewMembers.length > 0;
+  const allUnregisteredSelected =
+    unregisteredNames.length > 0 && selectedNewMembers.length === unregisteredNames.length;
+
+  const canApplyAny = totalMatchedIds.length > 0 || selectedNewMembers.length > 0;
 
   const handleApplyMatchedOnly = () => {
-    if (matchedMembers.length === 0) {
+    if (totalMatchedIds.length === 0) {
       return;
     }
     onApply({
-      matchedMemberIds: matchedMembers.map((member) => member.id),
+      matchedMemberIds: totalMatchedIds,
       markUnmatchedAbsent,
     });
     if (unregisteredNames.length === 0) {
@@ -165,7 +163,7 @@ export function QuickAttendanceModal({
       return;
     }
     onApply({
-      matchedMemberIds: matchedMembers.map((member) => member.id),
+      matchedMemberIds: totalMatchedIds,
       newMembers: selectedNewMembers,
       markUnmatchedAbsent,
     });
@@ -173,14 +171,17 @@ export function QuickAttendanceModal({
   };
 
   const primaryButtonLabel = (() => {
-    if (matchedMembers.length > 0 && selectedNewMembers.length > 0) {
-      return `등록 ${matchedMembers.length}명 출석 + 신규 ${selectedNewMembers.length}명 등록`;
+    if (totalMatchedIds.length > 0 && selectedNewMembers.length > 0) {
+      return `등록 ${totalMatchedIds.length}명 출석 + 신규 ${selectedNewMembers.length}명 등록`;
     }
-    if (matchedMembers.length > 0) {
-      return `등록 회원 ${matchedMembers.length}명 출석 체크`;
+    if (totalMatchedIds.length > 0) {
+      return `등록 회원 ${totalMatchedIds.length}명 출석 체크`;
     }
     if (selectedNewMembers.length > 0) {
       return `신규 ${selectedNewMembers.length}명 등록 및 출석`;
+    }
+    if (ambiguousGroups.length > 0 || unregisteredNames.length > 0) {
+      return '아래에서 출석·등록할 대상을 체크해 주세요';
     }
     return '참석자 이름을 붙여넣어 주세요';
   })();
@@ -251,7 +252,7 @@ export function QuickAttendanceModal({
               autoFocus
               value={rawText}
               onChange={(event) => setRawText(event.target.value)}
-              placeholder={'예시:\n김민수\n박지훈, 윤서연\n홍길동 (미등록 이름은 아래에서 바로 신규 등록 가능)'}
+              placeholder={'예시:\n김민수\n박지훈, 윤서연\n홍길동 (미등록 이름은 아래에서 선택 후 신규 등록)'}
               className="mt-1.5 w-full rounded-2xl border-2 border-slate-300 bg-slate-50 p-3.5 text-sm font-bold text-arena-ink placeholder:font-medium placeholder:text-slate-400 focus:border-court focus:bg-white focus:outline-none"
             />
           </div>
@@ -271,7 +272,7 @@ export function QuickAttendanceModal({
 
               {matchedMembers.length === 0 ? (
                 <p className="text-xs font-semibold text-slate-600">
-                  일치하는 기존 등록 회원이 없습니다.
+                  단독 일치하는 기존 등록 회원이 없습니다.
                 </p>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
@@ -296,7 +297,7 @@ export function QuickAttendanceModal({
               )}
 
               {/* 선택 옵션: 명단에 없는 기존 출석자 미출석 처리 */}
-              {matchedMembers.length > 0 && (
+              {totalMatchedIds.length > 0 && (
                 <label className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-xl border border-teal-200 bg-white px-3 py-2 text-xs font-bold text-slate-800">
                   <input
                     type="checkbox"
@@ -310,17 +311,88 @@ export function QuickAttendanceModal({
             </div>
           )}
 
-          {/* 2. 미등록 이름 신규 등록 안내 */}
+          {/* 1-2. 동명이인 개별 선택 */}
+          {ambiguousGroups.length > 0 && (
+            <div className="rounded-2xl border-2 border-orange-300 bg-orange-50/80 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 text-sm font-black text-orange-950">
+                  <AlertTriangle className="h-4 w-4 text-orange-600" />
+                  동명이인 확인 필요 ({ambiguousGroups.length}건)
+                </span>
+                <span className="text-xs font-bold text-orange-900">
+                  오늘 참석한 분을 직접 선택해 주세요
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {ambiguousGroups.map((group) => (
+                  <div
+                    key={group.queryName}
+                    className="rounded-xl border border-orange-200 bg-white p-3 space-y-2"
+                  >
+                    <p className="text-xs font-black text-arena-ink">
+                      &lsquo;{group.queryName}&rsquo; 동명이인 {group.candidates.length}명
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {group.candidates.map((candidate) => {
+                        const checked = Boolean(selectedAmbiguousIds[candidate.id]);
+                        return (
+                          <label
+                            key={candidate.id}
+                            className={cn(
+                              'inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition-colors',
+                              checked
+                                ? 'border-court bg-court-soft text-arena-ink'
+                                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100',
+                            )}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleAmbiguousMember(candidate.id)}
+                              className="h-4 w-4 accent-teal-600"
+                            />
+                            <span>{candidate.name}</span>
+                            <span className="text-[11px] font-bold text-slate-500">
+                              {GENDER_META[candidate.gender].short}·
+                              {SKILL_GRADE_META[candidate.grade].label}
+                              {candidate.memo ? `·${candidate.memo}` : ''}
+                            </span>
+                            {candidate.isAttending && (
+                              <span className="rounded bg-slate-200 px-1 py-0.5 text-[10px] font-bold text-slate-600">
+                                출석중
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 2. 미등록 이름 신규 등록 안내 (기본 체크 OFF — 안전한 선택 등록) */}
           {unregisteredNames.length > 0 && (
             <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 text-sm font-black text-amber-950">
-                  <UserPlus className="h-4 w-4 text-amber-700" />
-                  미등록 이름 ({unregisteredNames.length}명)
-                </span>
-                <span className="text-xs font-bold text-amber-900">
-                  성별·급수 선택 후 함께 신규 등록하거나 상세 폼으로 등록하세요
-                </span>
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-sm font-black text-amber-950">
+                    <UserPlus className="h-4 w-4 text-amber-700" />
+                    미등록 이름 ({unregisteredNames.length}명 · 선택 {selectedNewMembers.length}명)
+                  </span>
+                  <p className="mt-0.5 text-xs font-bold text-amber-900">
+                    신규 등록할 이름만 체크하고 성별·급수를 확인해 주세요. (오타·제목 행 방지)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleAllUnregistered(!allUnregisteredSelected)}
+                  className="min-h-[34px] shrink-0 rounded-lg border border-amber-400 bg-white px-2.5 text-xs font-black text-amber-950 hover:bg-amber-100"
+                >
+                  {allUnregisteredSelected ? '전체 해제' : '전체 선택'}
+                </button>
               </div>
 
               <div className="space-y-2">
@@ -331,7 +403,7 @@ export function QuickAttendanceModal({
                       key={name}
                       className={cn(
                         'flex flex-col gap-2.5 rounded-xl border-2 bg-white p-3 transition-opacity sm:flex-row sm:items-center sm:justify-between',
-                        draft.include ? 'border-amber-300' : 'border-slate-200 opacity-60',
+                        draft.include ? 'border-court shadow-2xs' : 'border-slate-200 opacity-75',
                       )}
                     >
                       <label className="flex cursor-pointer items-center gap-2.5 min-w-0">
@@ -344,6 +416,11 @@ export function QuickAttendanceModal({
                           className="h-5 w-5 shrink-0 accent-teal-600"
                         />
                         <span className="truncate text-sm font-black text-arena-ink">{name}</span>
+                        {!draft.include && (
+                          <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">
+                            미선택
+                          </span>
+                        )}
                       </label>
 
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -411,13 +488,13 @@ export function QuickAttendanceModal({
 
         {/* 하단 액션 바 */}
         <div className="flex flex-col gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
-          {matchedMembers.length > 0 && unregisteredNames.length > 0 && (
+          {totalMatchedIds.length > 0 && selectedNewMembers.length > 0 && (
             <button
               type="button"
               onClick={handleApplyMatchedOnly}
               className="min-h-[48px] rounded-xl border-2 border-arena-ink bg-white px-4 text-xs sm:text-sm font-black text-arena-ink hover:bg-slate-100"
             >
-              등록 {matchedMembers.length}명만 먼저 출석
+              등록 {totalMatchedIds.length}명만 먼저 출석
             </button>
           )}
           <button

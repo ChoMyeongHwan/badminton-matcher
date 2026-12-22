@@ -54,6 +54,8 @@ export interface MemberFormInput {
   grade: SkillGrade;
   skillScore: number;
   memo?: string;
+  /** 신규 등록 시 오늘 바로 출석 처리할지 여부 (기본값 false) */
+  isAttending?: boolean;
 }
 
 /** 경기 스코어 (선택 입력) */

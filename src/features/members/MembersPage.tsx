@@ -34,6 +34,7 @@ import type { Gender, Member, MemberFormInput, SkillGrade } from '@/types';
 type AttendanceFilter = 'all' | 'attending' | 'absent';
 type GenderFilter = 'all' | Gender;
 type GradeFilter = 'all' | SkillGrade;
+type MemberSortMode = 'name' | 'attendance';
 
 const ATTENDANCE_FILTERS: readonly { id: AttendanceFilter; label: string }[] = [
   { id: 'all', label: '전체' },
@@ -57,12 +58,16 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
   const [attendanceFilter, setAttendanceFilter] = useState<AttendanceFilter>('all');
   const [genderFilter, setGenderFilter] = useState<GenderFilter>('all');
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('all');
+  // 기본 가나다순 고정: 출석 체크 중 카드가 위로 점프하며 오클릭되는 현상 방지
+  const [sortMode, setSortMode] = useState<MemberSortMode>('name');
 
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<Member | null>(null);
   const [prefillName, setPrefillName] = useState('');
+  const [defaultAttendingOnCreate, setDefaultAttendingOnCreate] = useState(false);
   const [isQuickModalOpen, setIsQuickModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Member | null>(null);
+  const [confirmBulkUnmarkOpen, setConfirmBulkUnmarkOpen] = useState(false);
 
   const attendingTotal = store.attendingMembers.length;
   const attendingMales = store.attendingMembers.filter((member) => member.gender === 'M').length;
@@ -90,13 +95,23 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
         return true;
       })
       .sort((a, b) => {
-        // 출석 회원 우선, 이름 가나다순
-        if (a.isAttending !== b.isAttending) {
+        if (sortMode === 'attendance' && a.isAttending !== b.isAttending) {
           return a.isAttending ? -1 : 1;
         }
         return a.name.localeCompare(b.name, 'ko-KR');
       });
-  }, [attendanceFilter, genderFilter, gradeFilter, searchQuery, store.members]);
+  }, [attendanceFilter, genderFilter, gradeFilter, searchQuery, sortMode, store.members]);
+
+  const bulkTargetMembers = hasActiveFilters ? filteredMembers : store.members;
+  const bulkTargetIds = useMemo(
+    () => bulkTargetMembers.map((member) => member.id),
+    [bulkTargetMembers],
+  );
+  const bulkAttendingCount = useMemo(
+    () => bulkTargetMembers.filter((member) => member.isAttending).length,
+    [bulkTargetMembers],
+  );
+  const bulkScopeLabel = hasActiveFilters ? '필터 결과' : '전체 회원';
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -105,15 +120,17 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
     setGradeFilter('all');
   };
 
-  const handleOpenAdd = (initialName = '') => {
+  const handleOpenAdd = (initialName = '', shouldAttendByDefault = false) => {
     setEditingMember(null);
     setPrefillName(initialName);
+    setDefaultAttendingOnCreate(shouldAttendByDefault);
     setIsFormModalOpen(true);
   };
 
   const handleOpenEdit = (member: Member) => {
     setEditingMember(member);
     setPrefillName('');
+    setDefaultAttendingOnCreate(member.isAttending);
     setIsFormModalOpen(true);
   };
 
@@ -133,6 +150,27 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
     onNotify(store.applyQuickAttendance(input));
   };
 
+  const handleBulkAttend = () => {
+    onNotify(store.setMembersAttendance(bulkTargetIds, true, bulkScopeLabel));
+  };
+
+  const handleRequestBulkUnmark = () => {
+    if (bulkTargetIds.length === 0) {
+      onNotify({ ok: false, message: '출석 해제할 대상 회원이 없습니다.' });
+      return;
+    }
+    if (bulkAttendingCount === 0) {
+      onNotify({ ok: true, message: `${bulkScopeLabel}에 출석 중인 회원이 없습니다.` });
+      return;
+    }
+    setConfirmBulkUnmarkOpen(true);
+  };
+
+  const handleConfirmBulkUnmark = () => {
+    onNotify(store.setMembersAttendance(bulkTargetIds, false, bulkScopeLabel));
+    setConfirmBulkUnmarkOpen(false);
+  };
+
   const handleConfirmDelete = () => {
     if (!deleteTarget) {
       return;
@@ -150,7 +188,6 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
-            {/* 요구사항: '오늘 출석: 총 N명 (남 N / 여 N)' 요약 배지 */}
             <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-volt/35 bg-volt/10 px-3.5 py-2">
               <span className="h-2.5 w-2.5 rounded-full bg-volt" aria-hidden="true" />
               <span className="text-sm sm:text-base font-black tracking-tight text-white tabular-nums">
@@ -184,7 +221,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
             </button>
             <button
               type="button"
-              onClick={() => handleOpenAdd()}
+              onClick={() => handleOpenAdd('', false)}
               className="flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-volt px-4 text-xs sm:text-sm font-black text-arena-ink shadow-sm transition-all hover:bg-volt-strong active:scale-[0.98]"
             >
               <UserPlus className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
@@ -194,9 +231,8 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
         </div>
       </section>
 
-      {/* 검색 + 성별/급수/출석 다중 필터 툴바 */}
+      {/* 검색 + 성별/급수/출석 다중 필터 + 범위 인식 일괄 출석 툴바 */}
       <section className="rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-xs space-y-3">
-        {/* 검색창 + 전체 출석/해제 */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -223,19 +259,39 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
           <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
             <button
               type="button"
-              onClick={() => onNotify(store.setAllAttendance(true))}
-              className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border-2 border-slate-300 bg-white px-3.5 text-xs font-black text-slate-800 hover:bg-slate-100 active:scale-[0.98]"
+              disabled={bulkTargetIds.length === 0}
+              onClick={handleBulkAttend}
+              className={cn(
+                'flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border-2 px-3.5 text-xs font-black transition-all active:scale-[0.98]',
+                bulkTargetIds.length === 0
+                  ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                  : hasActiveFilters
+                    ? 'border-court bg-court-soft text-court-strong hover:bg-teal-100'
+                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
+              )}
             >
-              <UserCheck className="h-4 w-4 text-court" />
-              전체 출석
+              <UserCheck className="h-4 w-4 shrink-0 text-court" />
+              <span className="tabular-nums">
+                {hasActiveFilters ? `필터 ${filteredMembers.length}명 출석` : '전체 출석'}
+              </span>
             </button>
             <button
               type="button"
-              onClick={() => onNotify(store.setAllAttendance(false))}
-              className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border-2 border-slate-300 bg-white px-3.5 text-xs font-black text-slate-700 hover:bg-slate-100 active:scale-[0.98]"
+              disabled={bulkTargetIds.length === 0 || bulkAttendingCount === 0}
+              onClick={handleRequestBulkUnmark}
+              className={cn(
+                'flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border-2 px-3.5 text-xs font-black transition-all active:scale-[0.98]',
+                bulkTargetIds.length === 0 || bulkAttendingCount === 0
+                  ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                  : hasActiveFilters
+                    ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
+                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100',
+              )}
             >
-              <UserX className="h-4 w-4 text-slate-500" />
-              출석 해제
+              <UserX className="h-4 w-4 shrink-0 text-slate-500" />
+              <span className="tabular-nums">
+                {hasActiveFilters ? `필터 ${filteredMembers.length}명 해제` : '전체 해제'}
+              </span>
             </button>
           </div>
         </div>
@@ -344,14 +400,46 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
         </div>
       </section>
 
-      {/* 탭 안내 힌트 */}
+      {/* 탭 안내 힌트 + 정렬 전환 (가나다순 고정 / 출석순) */}
       {filteredMembers.length > 0 && (
-        <p className="px-1 text-xs font-bold text-slate-600">
-          회원 카드를 한 번 탭하면 오늘 출석 상태가 즉시 바뀝니다.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <p className="text-xs font-bold text-slate-600">
+            회원 좌측 영역을 탭하면 오늘 출석이 즉시 바뀝니다.
+          </p>
+          <div
+            role="group"
+            aria-label="회원 정렬 방식"
+            className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-2xs"
+          >
+            <button
+              type="button"
+              onClick={() => setSortMode('name')}
+              className={cn(
+                'min-h-[32px] rounded-lg px-2.5 text-xs font-black transition-colors',
+                sortMode === 'name'
+                  ? 'bg-arena-ink text-volt'
+                  : 'text-slate-600 hover:text-arena-ink',
+              )}
+            >
+              가나다순 (고정)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortMode('attendance')}
+              className={cn(
+                'min-h-[32px] rounded-lg px-2.5 text-xs font-black transition-colors',
+                sortMode === 'attendance'
+                  ? 'bg-arena-ink text-volt'
+                  : 'text-slate-600 hover:text-arena-ink',
+              )}
+            >
+              출석순
+            </button>
+          </div>
+        </div>
       )}
 
-      {/* 회원 목록 (행/카드 전체 탭으로 출석 즉시 토글) */}
+      {/* 회원 목록 (좌측 출석 토글 버튼 + 우측 개별 액션 형제 구조 — 접근성 준수) */}
       {filteredMembers.length === 0 ? (
         <EmptyState
           icon={<Users className="h-6 w-6" />}
@@ -378,7 +466,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
             ) : (
               <button
                 type="button"
-                onClick={() => handleOpenAdd()}
+                onClick={() => handleOpenAdd('', false)}
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-court px-5 text-sm font-black text-white hover:bg-court-strong"
               >
                 <UserPlus className="h-5 w-5" />
@@ -396,28 +484,26 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
             const isCustomScore = member.skillScore !== getDefaultSkillScore(member.grade);
 
             return (
-              <div
+              <article
                 key={member.id}
-                role="button"
-                tabIndex={0}
-                aria-pressed={member.isAttending}
-                aria-label={`${member.name} 출석 ${member.isAttending ? 'ON' : 'OFF'} 전환`}
-                onClick={() => onNotify(store.toggleAttendance(member.id))}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    onNotify(store.toggleAttendance(member.id));
-                  }
-                }}
                 className={cn(
-                  'group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-3.5 shadow-2xs transition-all select-none active:scale-[0.99]',
+                  'flex items-stretch justify-between gap-2 rounded-2xl border-2 shadow-2xs transition-colors',
                   member.isAttending
-                    ? 'border-court bg-court-soft/65 hover:bg-court-soft'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
+                    ? 'border-court bg-court-soft/65'
+                    : 'border-slate-200 bg-white',
                 )}
               >
-                {/* 좌측 출석 상태 인디케이터 + 회원 상세 */}
-                <div className="flex items-center gap-3 min-w-0 flex-1">
+                {/* 좌측 출석 토글 전용 버튼 (중첩 버튼 없는 순수 인터랙션 영역) */}
+                <button
+                  type="button"
+                  aria-pressed={member.isAttending}
+                  aria-label={`${member.name} 출석 ${member.isAttending ? 'ON' : 'OFF'} 전환`}
+                  onClick={() => onNotify(store.toggleAttendance(member.id))}
+                  className={cn(
+                    'flex min-w-0 flex-1 items-center gap-3 rounded-l-[14px] p-3.5 text-left transition-colors active:scale-[0.99]',
+                    member.isAttending ? 'hover:bg-court-soft' : 'hover:bg-slate-50',
+                  )}
+                >
                   <div
                     className={cn(
                       'flex min-h-[52px] min-w-[66px] shrink-0 flex-col items-center justify-center rounded-xl border-2 px-2 text-[11px] font-black transition-colors',
@@ -491,14 +577,10 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                       )}
                     </div>
                   </div>
-                </div>
+                </button>
 
-                {/* 우측 개별 액션 버튼 (카드 탭 이벤트 전파 차단) */}
-                <div
-                  className="flex shrink-0 items-center gap-1"
-                  onClick={(event) => event.stopPropagation()}
-                  onKeyDown={(event) => event.stopPropagation()}
-                >
+                {/* 우측 개별 액션 버튼 그룹 */}
+                <div className="flex shrink-0 items-center gap-1 pr-3 py-2">
                   {member.isAttending && !isPlaying && !isQueued && (
                     <button
                       type="button"
@@ -536,7 +618,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-              </div>
+              </article>
             );
           })}
         </section>
@@ -548,7 +630,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
           members={store.members}
           onClose={() => setIsQuickModalOpen(false)}
           onApply={handleQuickAttendanceApply}
-          onOpenDetailRegister={(name) => handleOpenAdd(name)}
+          onOpenDetailRegister={(name) => handleOpenAdd(name, true)}
         />
       )}
 
@@ -556,7 +638,9 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
       {isFormModalOpen && (
         <MemberFormModal
           editingMember={editingMember}
+          existingMembers={store.members}
           initialName={prefillName}
+          defaultAttending={defaultAttendingOnCreate}
           onClose={() => {
             setIsFormModalOpen(false);
             setEditingMember(null);
@@ -565,6 +649,25 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
           onSubmit={handleFormSubmit}
         />
       )}
+
+      {/* 일괄 출석 해제 확인 창 */}
+      <ConfirmModal
+        open={confirmBulkUnmarkOpen}
+        title={
+          hasActiveFilters
+            ? `필터 결과 ${bulkAttendingCount}명의 출석을 해제할까요?`
+            : `전체 ${bulkAttendingCount}명의 출석을 해제할까요?`
+        }
+        description={
+          hasActiveFilters
+            ? `현재 필터 조건에 해당하는 출석 회원 ${bulkAttendingCount}명을 미출석으로 전환합니다.\n진행 중인 경기나 예정 경기에 배정된 회원은 안전하게 유지됩니다.`
+            : `현재 출석 중인 전체 회원 ${bulkAttendingCount}명을 미출석으로 전환합니다.\n진행 중인 경기나 예정 경기에 배정된 회원은 안전하게 유지됩니다.`
+        }
+        confirmLabel={hasActiveFilters ? '필터 출석 해제' : '전체 출석 해제'}
+        tone="warning"
+        onConfirm={handleConfirmBulkUnmark}
+        onCancel={() => setConfirmBulkUnmarkOpen(false)}
+      />
 
       {/* 회원 삭제 확인 창 */}
       <ConfirmModal

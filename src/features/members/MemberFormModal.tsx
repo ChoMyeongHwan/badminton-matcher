@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Check, Minus, Plus, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, Check, Minus, Plus, RotateCcw, Undo2, X } from 'lucide-react';
 import {
   formatSkillScore,
   GENDER_META,
@@ -17,14 +17,19 @@ import type { Gender, Member, MemberFormInput, SkillGrade } from '@/types';
 
 export interface MemberFormModalProps {
   editingMember: Member | null;
+  existingMembers: readonly Member[];
   initialName?: string;
+  /** 신규 등록 시 '오늘 바로 출석 체크' 초기 상태 (일반 등록 기본 false, 빠른 출석 상세 기본 true) */
+  defaultAttending?: boolean;
   onClose: () => void;
   onSubmit: (input: MemberFormInput) => void;
 }
 
 export function MemberFormModal({
   editingMember,
+  existingMembers,
   initialName = '',
+  defaultAttending = false,
   onClose,
   onSubmit,
 }: MemberFormModalProps) {
@@ -36,6 +41,13 @@ export function MemberFormModal({
     editingMember?.skillScore ?? getDefaultSkillScore(initialGrade),
   );
   const [memo, setMemo] = useState(editingMember?.memo ?? '');
+  const [markAttending, setMarkAttending] = useState<boolean>(
+    editingMember ? editingMember.isAttending : defaultAttending,
+  );
+  const [gradeResetNotice, setGradeResetNotice] = useState<{
+    previousScore: number;
+    nextScore: number;
+  } | null>(null);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -50,13 +62,46 @@ export function MemberFormModal({
   const gradeDefaultScore = getDefaultSkillScore(grade);
   const scoreDiff = Math.round((skillScore - gradeDefaultScore) * 10) / 10;
 
+  const duplicateMembers = useMemo(() => {
+    const trimmed = name.trim().toLowerCase();
+    if (!trimmed) {
+      return [];
+    }
+    return existingMembers.filter(
+      (member) =>
+        member.id !== editingMember?.id && member.name.trim().toLowerCase() === trimmed,
+    );
+  }, [editingMember?.id, existingMembers, name]);
+
   const handleSelectGrade = (nextGrade: SkillGrade) => {
+    if (nextGrade === grade) {
+      return;
+    }
+    const prevDefault = getDefaultSkillScore(grade);
+    const hadCustomScore = skillScore !== prevDefault;
+    const nextDefault = getDefaultSkillScore(nextGrade);
+
+    if (hadCustomScore) {
+      setGradeResetNotice({ previousScore: skillScore, nextScore: nextDefault });
+    } else {
+      setGradeResetNotice(null);
+    }
+
     setGrade(nextGrade);
-    setSkillScore(getDefaultSkillScore(nextGrade));
+    setSkillScore(nextDefault);
   };
 
   const handleAdjustScore = (delta: number) => {
+    setGradeResetNotice(null);
     setSkillScore((prev) => normalizeSkillScore(prev + delta));
+  };
+
+  const handleRestorePreviousScore = () => {
+    if (!gradeResetNotice) {
+      return;
+    }
+    setSkillScore(normalizeSkillScore(gradeResetNotice.previousScore));
+    setGradeResetNotice(null);
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -70,6 +115,7 @@ export function MemberFormModal({
       grade,
       skillScore: normalizeSkillScore(skillScore),
       memo: memo.trim() || undefined,
+      isAttending: editingMember ? undefined : markAttending,
     });
   };
 
@@ -100,7 +146,7 @@ export function MemberFormModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {/* 이름 */}
+          {/* 이름 + 동명이인 실시간 경고 */}
           <div>
             <label htmlFor="member-name" className="block text-xs font-black text-slate-700">
               이름 *
@@ -114,8 +160,33 @@ export function MemberFormModal({
               placeholder="예: 홍길동"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="mt-1.5 min-h-[48px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-bold text-arena-ink placeholder:text-slate-400 focus:border-court focus:outline-none"
+              className={cn(
+                'mt-1.5 min-h-[48px] w-full rounded-xl border-2 bg-white px-4 text-base font-bold text-arena-ink placeholder:text-slate-400 focus:outline-none',
+                duplicateMembers.length > 0
+                  ? 'border-amber-400 focus:border-amber-600'
+                  : 'border-slate-300 focus:border-court',
+              )}
             />
+            {duplicateMembers.length > 0 && (
+              <div
+                role="alert"
+                className="mt-2 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <p className="leading-snug">
+                  같은 이름의 회원이 이미 {duplicateMembers.length}명 등록되어 있습니다 (
+                  {duplicateMembers
+                    .map(
+                      (m) =>
+                        `${GENDER_META[m.gender].short}·${SKILL_GRADE_META[m.grade].label}${
+                          m.memo ? `·${m.memo}` : ''
+                        }`,
+                    )
+                    .join(', ')}
+                  ). 동명이인이라면 아래 메모로 구분해 주세요.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* 성별 */}
@@ -185,7 +256,7 @@ export function MemberFormModal({
           </div>
 
           {/* 실력 점수 0.5 단위 미세조정 */}
-          <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5">
+          <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-black text-slate-800">
@@ -198,7 +269,10 @@ export function MemberFormModal({
               {scoreDiff !== 0 && (
                 <button
                   type="button"
-                  onClick={() => setSkillScore(gradeDefaultScore)}
+                  onClick={() => {
+                    setGradeResetNotice(null);
+                    setSkillScore(gradeDefaultScore);
+                  }}
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                 >
                   <RotateCcw className="h-3 w-3" />
@@ -207,7 +281,24 @@ export function MemberFormModal({
               )}
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-3">
+            {gradeResetNotice && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-2 text-[11px] font-bold text-amber-950">
+                <span>
+                  급수 변경으로 점수가 {formatSkillScore(gradeResetNotice.previousScore)}점 →{' '}
+                  {formatSkillScore(gradeResetNotice.nextScore)}점으로 변경되었습니다.
+                </span>
+                <button
+                  type="button"
+                  onClick={handleRestorePreviousScore}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-400 bg-white px-2 py-1 text-[11px] font-black text-amber-950 hover:bg-amber-100"
+                >
+                  <Undo2 className="h-3 w-3" />
+                  복원
+                </button>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
                 disabled={skillScore <= SKILL_SCORE_MIN}
@@ -271,12 +362,50 @@ export function MemberFormModal({
               id="member-memo"
               type="text"
               maxLength={24}
-              placeholder="예: 게스트, 신규, 레슨생"
+              placeholder="예: 게스트, 신규, 95년생"
               value={memo}
               onChange={(event) => setMemo(event.target.value)}
               className="mt-1.5 min-h-[48px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-arena-ink placeholder:text-slate-400 focus:border-court focus:outline-none"
             />
           </div>
+
+          {/* 신규 등록 전용: 오늘 바로 출석 체크 선택 토글 (기본 OFF) */}
+          {!editingMember && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={markAttending}
+              onClick={() => setMarkAttending((prev) => !prev)}
+              className={cn(
+                'flex w-full min-h-[56px] items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-colors',
+                markAttending
+                  ? 'border-court bg-court-soft'
+                  : 'border-slate-200 bg-slate-50 hover:bg-slate-100',
+              )}
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-black text-arena-ink">오늘 바로 출석 체크</p>
+                <p className="mt-0.5 text-[11px] font-semibold text-slate-600">
+                  {markAttending
+                    ? '등록과 동시에 오늘 출석(대기열)에 포함됩니다.'
+                    : '회원 명단에만 먼저 저장됩니다. 필요할 때 탭해서 출석하세요.'}
+                </p>
+              </div>
+              <span
+                className={cn(
+                  'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors',
+                  markAttending ? 'bg-court' : 'bg-slate-300',
+                )}
+              >
+                <span
+                  className={cn(
+                    'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform',
+                    markAttending ? 'translate-x-6' : 'translate-x-1',
+                  )}
+                />
+              </span>
+            </button>
+          )}
 
           <div className="grid grid-cols-2 gap-2.5 pt-2">
             <button
@@ -297,7 +426,7 @@ export function MemberFormModal({
               )}
             >
               <Check className="h-5 w-5" />
-              {editingMember ? '수정 저장' : '등록 및 출석'}
+              {editingMember ? '수정 저장' : markAttending ? '등록 및 출석' : '회원 등록'}
             </button>
           </div>
         </form>
