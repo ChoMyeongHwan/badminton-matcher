@@ -240,7 +240,7 @@ export function CourtsPage({
       {/* 모바일 전용 1줄 컴팩트 현황 바 */}
       <section
         aria-label="실시간 모임 요약"
-        className="grid grid-cols-4 gap-1.5 rounded-2xl border-2 border-slate-200 bg-white p-2 shadow-2xs md:hidden"
+        className="grid grid-cols-4 gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs md:hidden"
       >
         <div className="rounded-xl bg-court-soft px-2 py-2 text-center">
           <div className="text-[10px] font-bold text-court-strong">가동 코트</div>
@@ -248,19 +248,29 @@ export function CourtsPage({
             {store.activeCourtCount}/{store.courts.length}
           </div>
         </div>
-        <div className="rounded-xl bg-blue-50 px-2 py-2 text-center">
-          <div className="text-[10px] font-bold text-blue-800">예정 경기</div>
-          <div className="mt-0.5 text-base font-black text-arena-ink tabular-nums">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50 px-2 py-2 text-center">
+          <div className="text-[10px] font-bold text-slate-600">예정 경기</div>
+          <div
+            className={cn(
+              'mt-0.5 text-base font-black tabular-nums',
+              store.queuedMatches.length > 0 ? 'text-court-strong' : 'text-arena-ink',
+            )}
+          >
             {store.queuedMatches.length}
           </div>
         </div>
-        <div className="rounded-xl bg-amber-50 px-2 py-2 text-center">
-          <div className="text-[10px] font-bold text-amber-800">대기 선수</div>
-          <div className="mt-0.5 text-base font-black text-arena-ink tabular-nums">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50 px-2 py-2 text-center">
+          <div className="text-[10px] font-bold text-slate-600">대기 선수</div>
+          <div
+            className={cn(
+              'mt-0.5 text-base font-black tabular-nums',
+              waitingCounts.total >= 4 ? 'text-court-strong' : 'text-arena-ink',
+            )}
+          >
             {waitingCounts.total}명
           </div>
         </div>
-        <div className="rounded-xl bg-slate-100 px-2 py-2 text-center">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50 px-2 py-2 text-center">
           <div className="text-[10px] font-bold text-slate-600">완료 경기</div>
           <div className="mt-0.5 text-base font-black text-arena-ink tabular-nums">
             {store.matches.length}
@@ -268,7 +278,7 @@ export function CourtsPage({
         </div>
       </section>
 
-      {/* 데스크톱/태블릿용 4카드 현황 스코어보드 */}
+      {/* 데스크톱/태블릿용 4카드 현황 스코어보드 (코트 볼트 단일 컬러 체계) */}
       <section
         aria-label="실시간 모임 현황"
         className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-3"
@@ -277,28 +287,39 @@ export function CourtsPage({
           label="가동 코트"
           value={`${store.activeCourtCount}/${store.courts.length}`}
           sublabel={firstIdleCourt ? `${firstIdleCourt.label} 비어있음` : '전 코트 사용 중'}
-          tone="emerald"
+          tone="court"
           icon={<LayoutGrid className="h-4 w-4 text-court" />}
         />
         <StatCard
           label="다음 예정 경기"
           value={`${store.queuedMatches.length}경기`}
           sublabel={store.queuedMatches.length > 0 ? '코트 비면 바로 투입' : '예정 경기 없음'}
-          tone={store.queuedMatches.length > 0 ? 'blue' : 'default'}
-          icon={<ListOrdered className="h-4 w-4 text-blue-700" />}
+          tone={store.queuedMatches.length > 0 ? 'ink' : 'default'}
+          icon={
+            <ListOrdered
+              className={cn(
+                'h-4 w-4',
+                store.queuedMatches.length > 0 ? 'text-court' : 'text-slate-500',
+              )}
+            />
+          }
         />
         <StatCard
           label="대기 선수"
           value={`${waitingCounts.total}명`}
           sublabel={`남 ${waitingCounts.male} · 여 ${waitingCounts.female}`}
-          tone={waitingCounts.total >= 4 ? 'amber' : 'default'}
-          icon={<Users className="h-4 w-4 text-amber-700" />}
+          tone={waitingCounts.total >= 4 ? 'ink' : 'default'}
+          icon={
+            <Users
+              className={cn('h-4 w-4', waitingCounts.total >= 4 ? 'text-court' : 'text-slate-500')}
+            />
+          }
         />
         <StatCard
           label="완료 경기"
           value={`${store.matches.length}경기`}
           sublabel={`오늘 출석 ${store.attendingMembers.length}명`}
-          icon={<Trophy className="h-4 w-4 text-slate-600" />}
+          icon={<Trophy className="h-4 w-4 text-slate-500" />}
         />
       </section>
 
@@ -364,7 +385,7 @@ export function CourtsPage({
                 'rounded-lg px-2.5 py-0.5 text-xs font-black',
                 firstIdleCourt
                   ? 'bg-court-soft text-court-strong'
-                  : 'bg-amber-100 text-amber-950',
+                  : 'bg-arena-ink text-volt',
               )}
             >
               {firstIdleCourt

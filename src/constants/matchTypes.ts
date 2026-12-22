@@ -80,49 +80,49 @@ export const SKILL_GRADE_META: Record<SkillGrade, SkillGradeMeta> = {
     label: 'S(선출)',
     fullLabel: 'S · 선수 출신',
     score: 8.5,
-    badgeClass: 'bg-amber-400 text-arena-ink border-amber-500',
+    badgeClass: 'bg-arena-ink text-volt border-arena-ink',
   },
   A: {
     label: 'A조',
     fullLabel: 'A조',
     score: 7.0,
-    badgeClass: 'bg-arena-ink text-volt border-arena-ink',
+    badgeClass: 'bg-arena-panel text-teal-300 border-arena-line',
   },
   B: {
     label: 'B조',
     fullLabel: 'B조',
     score: 6.0,
-    badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
+    badgeClass: 'bg-court text-white border-court-strong',
   },
   C: {
     label: 'C조',
     fullLabel: 'C조',
     score: 5.0,
-    badgeClass: 'bg-sky-100 text-sky-900 border-sky-300',
+    badgeClass: 'bg-court-soft text-court-strong border-teal-300',
   },
   D: {
     label: 'D조',
     fullLabel: 'D조',
     score: 4.0,
-    badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-300',
+    badgeClass: 'bg-slate-200/90 text-arena-ink border-slate-300',
   },
   E: {
     label: 'E(초심)',
     fullLabel: 'E · 초심',
     score: 3.0,
-    badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
   },
   F: {
     label: 'F(왕초심)',
     fullLabel: 'F · 왕초심',
     score: 2.0,
-    badgeClass: 'bg-orange-100 text-orange-900 border-orange-300',
+    badgeClass: 'bg-slate-50 text-slate-600 border-slate-200',
   },
   G: {
     label: 'G(입문)',
     fullLabel: 'G · 입문',
     score: 1.0,
-    badgeClass: 'bg-slate-200 text-slate-800 border-slate-300',
+    badgeClass: 'bg-white text-slate-500 border-slate-300 border-dashed',
   },
 };
 
@@ -152,10 +152,10 @@ export function formatSkillScore(score: number): string {
 
 export const BALANCE_LABEL_META: Record<BalanceLabel, { badgeClass: string }> = {
   최적: {
-    badgeClass: 'bg-teal-100 text-teal-900 border-teal-300',
+    badgeClass: 'bg-court-soft text-court-strong border-teal-300',
   },
   무난: {
-    badgeClass: 'bg-sky-100 text-sky-900 border-sky-300',
+    badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
   },
   차이큼: {
     badgeClass: 'bg-amber-100 text-amber-950 border-amber-300',

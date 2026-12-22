@@ -6,15 +6,14 @@ export interface StatCardProps {
   value: string | number;
   sublabel?: string;
   icon?: ReactNode;
-  tone?: 'default' | 'emerald' | 'blue' | 'amber';
+  tone?: 'default' | 'court' | 'ink';
   className?: string;
 }
 
 const TONE_CLASSES: Record<NonNullable<StatCardProps['tone']>, string> = {
   default: 'border-slate-200 bg-white',
-  emerald: 'border-teal-300 bg-court-soft',
-  blue: 'border-blue-300 bg-blue-50/70',
-  amber: 'border-amber-300 bg-amber-50/70',
+  court: 'border-teal-300 bg-court-soft/80',
+  ink: 'border-arena-ink/20 bg-white ring-1 ring-arena-ink/5',
 };
 
 export function StatCard({
@@ -37,7 +36,7 @@ export function StatCard({
         <span className="text-xs sm:text-sm font-bold text-slate-600">{label}</span>
         {icon && <span className="text-slate-500">{icon}</span>}
       </div>
-      <div className="mt-1.5 flex items-baseline gap-2">
+      <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
         <span className="text-2xl sm:text-3xl font-black tracking-tight text-arena-ink tabular-nums">
           {value}
         </span>

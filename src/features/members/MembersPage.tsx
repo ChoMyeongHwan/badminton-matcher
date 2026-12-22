@@ -215,7 +215,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-slate-300 tabular-nums">
               <span>전체 등록 {store.members.length}명</span>
               <span aria-hidden="true">·</span>
-              <span className="text-sky-300">경기 중 {store.playingMemberIds.size}명</span>
+              <span className="text-volt">경기 중 {store.playingMemberIds.size}명</span>
               <span aria-hidden="true">·</span>
               <span className="text-teal-300">대기 중 {store.waitingMembers.length}명</span>
               {store.restingMembers.length > 0 && (
@@ -301,7 +301,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                 bulkTargetIds.length === 0 || bulkAttendingCount === 0
                   ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
                   : hasActiveFilters
-                    ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
+                    ? 'border-slate-400 bg-slate-100 text-arena-ink hover:bg-slate-200'
                     : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100',
               )}
             >
@@ -557,7 +557,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                         className={cn(
                           'rounded-md border px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums',
                           isCustomScore
-                            ? 'border-violet-300 bg-violet-100 text-violet-900'
+                            ? 'border-teal-300 bg-court-soft text-court-strong'
                             : 'border-slate-200 bg-slate-100 text-slate-700',
                         )}
                       >
@@ -578,17 +578,17 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                         </span>
                       )}
                       {isPlaying && (
-                        <span className="rounded-md bg-blue-600 px-1.5 py-0.5 text-[11px] font-black text-white">
+                        <span className="rounded-md bg-arena-ink px-1.5 py-0.5 text-[11px] font-black text-volt">
                           경기 중
                         </span>
                       )}
                       {!isPlaying && isQueued && (
-                        <span className="rounded-md bg-violet-600 px-1.5 py-0.5 text-[11px] font-black text-white">
+                        <span className="rounded-md border border-teal-300 bg-court-soft px-1.5 py-0.5 text-[11px] font-black text-court-strong">
                           예정 경기
                         </span>
                       )}
                       {!isPlaying && !isQueued && member.isAttending && member.isResting && (
-                        <span className="rounded-md bg-amber-200 px-1.5 py-0.5 text-[11px] font-black text-amber-950">
+                        <span className="rounded-md border border-slate-300 bg-slate-200/90 px-1.5 py-0.5 text-[11px] font-black text-slate-700">
                           휴식 중
                         </span>
                       )}
@@ -608,7 +608,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                         'flex h-11 w-11 items-center justify-center rounded-xl border transition-colors',
                         member.isResting
                           ? 'border-teal-300 bg-court-soft text-court-strong hover:bg-teal-100'
-                          : 'border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100',
+                          : 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200',
                       )}
                     >
                       {member.isResting ? (

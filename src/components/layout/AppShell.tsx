@@ -98,15 +98,15 @@ export function AppShell({
                 {currentNav.description}
               </p>
             </div>
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
-              <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-arena-ink shadow-xs tabular-nums">
-                <span className="h-2.5 w-2.5 rounded-full bg-court ring-2 ring-court/25" />
+            <div className="flex shrink-0 items-center gap-2 text-xs font-bold text-slate-600">
+              <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-arena-ink shadow-xs tabular-nums">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-court ring-2 ring-court/25" />
                 출석 {attendingCount}명 · 대기 {waitingCount}명
               </span>
               <button
                 type="button"
                 onClick={onOpenGuide}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3.5 text-xs font-black text-arena-ink shadow-xs transition-colors hover:border-court/60 hover:bg-court-soft"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-slate-200 bg-white px-3.5 text-xs font-black text-arena-ink shadow-xs transition-colors hover:border-court/60 hover:bg-court-soft"
               >
                 <HelpCircle className="h-4 w-4 text-court" />
                 사용법

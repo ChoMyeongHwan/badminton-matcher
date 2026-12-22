@@ -71,8 +71,8 @@ export function WaitingQueuePanel({
       {/* 헤더 */}
       <div
         className={cn(
-          'flex flex-col gap-2.5 border-b px-4 py-3.5 text-white sm:flex-row sm:items-center sm:justify-between',
-          isSwapMode ? 'border-court bg-teal-950' : 'border-arena-line bg-arena-ink',
+          'flex flex-col gap-2.5 border-b px-4 py-3.5 text-white sm:flex-row sm:items-center sm:justify-between bg-arena-ink',
+          isSwapMode ? 'border-volt' : 'border-arena-line',
         )}
       >
         <div className="space-y-0.5">
@@ -223,9 +223,9 @@ export function WaitingQueuePanel({
                   type="button"
                   onClick={() => onToggleResting(member.id)}
                   aria-label={`${member.name} 잠시 휴식`}
-                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-900 transition-colors hover:bg-amber-100 active:scale-[0.96]"
+                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-black text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-200 active:scale-[0.96]"
                 >
-                  <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
+                  <PauseCircle className="h-3.5 w-3.5 text-slate-600" />
                   휴식
                 </button>
               </article>
@@ -236,9 +236,9 @@ export function WaitingQueuePanel({
 
       {/* 잠시 휴식 중인 선수 목록 */}
       {restingMembers.length > 0 && (
-        <div className="border-t-2 border-slate-200 bg-amber-50/75 px-4 py-3.5">
+        <div className="border-t border-slate-200 bg-slate-100/80 px-4 py-3.5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-black text-amber-950">
+            <p className="text-xs font-black text-slate-700">
               잠시 휴식 중 ({restingMembers.length}명) — 탭하면 대기열로 복귀
             </p>
           </div>
@@ -250,7 +250,7 @@ export function WaitingQueuePanel({
                   key={member.id}
                   type="button"
                   onClick={() => onToggleResting(member.id)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-white px-3 text-xs font-black text-arena-ink shadow-2xs hover:bg-amber-100 active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-black text-arena-ink shadow-2xs hover:border-court hover:bg-court-soft active:scale-[0.97]"
                 >
                   <PlayCircle className="h-4 w-4 text-court" />
                   <span>{member.name}</span>

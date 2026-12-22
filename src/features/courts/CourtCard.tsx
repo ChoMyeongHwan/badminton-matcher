@@ -59,7 +59,7 @@ export function PlayerSlotButton({
       className={cn(
         'flex min-h-[60px] w-full flex-col justify-center gap-1 rounded-xl border-2 px-3 py-2 text-left shadow-2xs transition-all active:scale-[0.98]',
         isSelected
-          ? 'border-amber-500 bg-amber-100 ring-2 ring-amber-400'
+          ? 'border-arena-ink bg-volt-soft ring-2 ring-volt'
           : isSwapTarget
             ? 'border-dashed border-court bg-white hover:bg-court-soft'
             : 'border-slate-200 bg-white hover:border-slate-400',
@@ -94,7 +94,7 @@ export function PlayerSlotButton({
           {formatSkillScore(member.skillScore)}점
         </span>
         {isSelected && (
-          <span className="inline-flex shrink-0 items-center rounded-md bg-amber-600 px-1.5 py-0.5 text-[10px] font-black text-white whitespace-nowrap">
+          <span className="inline-flex shrink-0 items-center rounded-md bg-arena-ink px-1.5 py-0.5 text-[10px] font-black text-volt whitespace-nowrap">
             교체 선택 중
           </span>
         )}

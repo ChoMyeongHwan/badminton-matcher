@@ -313,13 +313,13 @@ export function QuickAttendanceModal({
 
           {/* 1-2. 동명이인 개별 선택 */}
           {ambiguousGroups.length > 0 && (
-            <div className="rounded-2xl border-2 border-orange-300 bg-orange-50/80 p-4 space-y-3">
+            <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/80 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 text-sm font-black text-orange-950">
-                  <AlertTriangle className="h-4 w-4 text-orange-600" />
+                <span className="inline-flex items-center gap-1.5 text-sm font-black text-amber-950">
+                  <AlertTriangle className="h-4 w-4 text-amber-600" />
                   동명이인 확인 필요 ({ambiguousGroups.length}건)
                 </span>
-                <span className="text-xs font-bold text-orange-900">
+                <span className="text-xs font-bold text-amber-900">
                   오늘 참석한 분을 직접 선택해 주세요
                 </span>
               </div>
@@ -328,7 +328,7 @@ export function QuickAttendanceModal({
                 {ambiguousGroups.map((group) => (
                   <div
                     key={group.queryName}
-                    className="rounded-xl border border-orange-200 bg-white p-3 space-y-2"
+                    className="rounded-xl border border-amber-200 bg-white p-3 space-y-2"
                   >
                     <p className="text-xs font-black text-arena-ink">
                       &lsquo;{group.queryName}&rsquo; 동명이인 {group.candidates.length}명
@@ -375,21 +375,21 @@ export function QuickAttendanceModal({
 
           {/* 2. 미등록 이름 신규 등록 안내 (기본 체크 OFF — 안전한 선택 등록) */}
           {unregisteredNames.length > 0 && (
-            <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-4 space-y-3">
+            <div className="rounded-2xl border-2 border-slate-200 bg-slate-50/90 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-black text-amber-950">
-                    <UserPlus className="h-4 w-4 text-amber-700" />
+                  <span className="inline-flex items-center gap-1.5 text-sm font-black text-arena-ink">
+                    <UserPlus className="h-4 w-4 text-court" />
                     미등록 이름 ({unregisteredNames.length}명 · 선택 {selectedNewMembers.length}명)
                   </span>
-                  <p className="mt-0.5 text-xs font-bold text-amber-900">
+                  <p className="mt-0.5 text-xs font-bold text-slate-600">
                     신규 등록할 이름만 체크하고 성별·급수를 확인해 주세요. (오타·제목 행 방지)
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => toggleAllUnregistered(!allUnregisteredSelected)}
-                  className="min-h-[34px] shrink-0 rounded-lg border border-amber-400 bg-white px-2.5 text-xs font-black text-amber-950 hover:bg-amber-100"
+                  className="min-h-[34px] shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-black text-arena-ink hover:bg-slate-100"
                 >
                   {allUnregisteredSelected ? '전체 해제' : '전체 선택'}
                 </button>
