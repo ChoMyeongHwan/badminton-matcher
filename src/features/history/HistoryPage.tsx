@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
+  ArrowLeftRight,
   ArrowUpDown,
   BarChart3,
   Check,
   Clock,
   Copy,
   Eye,
+  Hash,
   History,
   LogOut,
   Trash2,
@@ -20,7 +23,8 @@ import type { ActionResult, ClubStore } from '@/hooks/useClubStore';
 import { cn } from '@/lib/cn';
 import { formatTimeHHMM } from '@/lib/date';
 import { buildMemberDailyStats, formatKakaoShareSummary } from '@/utils/kakaoSummary';
-import type { MatchType, MatchWinner } from '@/types';
+import { isWinnerScoreMismatch } from '@/utils/matchRecordOps';
+import type { MatchRecord, MatchType, MatchWinner } from '@/types';
 
 type HistoryFilter = 'ALL' | MatchType;
 
@@ -61,6 +65,12 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
   const [justCopied, setJustCopied] = useState(false);
   const [showSharePreview, setShowSharePreview] = useState(false);
   const [isEndSessionModalOpen, setIsEndSessionModalOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<MatchRecord | null>(null);
+
+  // 인라인 점수 수정 상태
+  const [editingScoreMatchId, setEditingScoreMatchId] = useState<string | null>(null);
+  const [draftScoreA, setDraftScoreA] = useState('');
+  const [draftScoreB, setDraftScoreB] = useState('');
 
   const filteredMatches = useMemo(() => {
     const base =
@@ -111,9 +121,76 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
     }
   };
 
-  const handleToggleWinner = (matchId: string, current: MatchWinner | undefined, target: MatchWinner) => {
-    const nextWinner = current === target ? undefined : target;
+  const handleToggleWinner = (
+    matchId: string,
+    currentWinner: MatchWinner | undefined,
+    target: MatchWinner,
+  ) => {
+    const nextWinner = currentWinner === target ? undefined : target;
     onNotify(store.updateMatchWinner(matchId, nextWinner));
+  };
+
+  const handleOpenScoreEditor = (record: MatchRecord) => {
+    if (editingScoreMatchId === record.id) {
+      setEditingScoreMatchId(null);
+      return;
+    }
+    setEditingScoreMatchId(record.id);
+    setDraftScoreA(record.score ? String(record.score.teamA) : '');
+    setDraftScoreB(record.score ? String(record.score.teamB) : '');
+  };
+
+  const handleSaveScore = (matchId: string) => {
+    const trimmedA = draftScoreA.trim();
+    const trimmedB = draftScoreB.trim();
+    if (trimmedA === '' && trimmedB === '') {
+      onNotify(store.updateMatchScore(matchId, undefined));
+      setEditingScoreMatchId(null);
+      return;
+    }
+    const parsedA = Number(trimmedA);
+    const parsedB = Number(trimmedB);
+    if (
+      trimmedA === '' ||
+      trimmedB === '' ||
+      !Number.isFinite(parsedA) ||
+      !Number.isFinite(parsedB) ||
+      parsedA < 0 ||
+      parsedB < 0
+    ) {
+      onNotify({ ok: false, message: 'A팀과 B팀 점수를 0 이상의 숫자로 모두 입력해 주세요.' });
+      return;
+    }
+    onNotify(
+      store.updateMatchScore(matchId, {
+        teamA: Math.floor(parsedA),
+        teamB: Math.floor(parsedB),
+      }),
+    );
+    setEditingScoreMatchId(null);
+  };
+
+  const handleFlipScore = (record: MatchRecord) => {
+    if (!record.score) {
+      return;
+    }
+    onNotify(
+      store.updateMatchScore(record.id, {
+        teamA: record.score.teamB,
+        teamB: record.score.teamA,
+      }),
+    );
+  };
+
+  const handleConfirmDeleteRecord = () => {
+    if (!deleteTarget) {
+      return;
+    }
+    if (editingScoreMatchId === deleteTarget.id) {
+      setEditingScoreMatchId(null);
+    }
+    onNotify(store.deleteMatchRecord(deleteTarget.id));
+    setDeleteTarget(null);
   };
 
   const handleConfirmEndSession = () => {
@@ -224,7 +301,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
         })}
       </section>
 
-      {/* 회원별 오늘 총 경기 수 통계 테이블 (편차 시각화) */}
+      {/* 회원별 오늘 총 경기 수 통계 (모바일 컴팩트 카드 리스트 / 태블릿·데스크톱 테이블) */}
       <section
         aria-label="회원별 경기 수 통계"
         className="rounded-2xl border-2 border-slate-200 bg-white shadow-xs overflow-hidden"
@@ -269,89 +346,156 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
             오늘 출석하거나 경기를 진행한 회원이 아직 없습니다.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[460px] text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-black tracking-wider text-slate-500">
-                  <th className="px-4 py-2.5">회원</th>
-                  <th className="px-3 py-2.5 w-[42%]">경기 수 분포</th>
-                  <th className="px-3 py-2.5 text-right">오늘 경기</th>
-                  <th className="px-4 py-2.5 text-right">승 / 패</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {memberStats.map((item) => {
-                  const genderMeta = GENDER_META[item.member.gender];
-                  const ratio =
-                    gameSpread.max > 0 ? Math.round((item.gamesPlayed / gameSpread.max) * 100) : 0;
-                  const isLagging = gameSpread.diff >= 2 && item.gamesPlayed === gameSpread.min;
+          <>
+            {/* 모바일(375px) 전용 가로 잘림 없는 컴팩트 카드 리스트 */}
+            <ul aria-label="모바일 회원별 경기 수 목록" className="divide-y divide-slate-100 sm:hidden">
+              {memberStats.map((item) => {
+                const genderMeta = GENDER_META[item.member.gender];
+                const ratio =
+                  gameSpread.max > 0 ? Math.round((item.gamesPlayed / gameSpread.max) * 100) : 0;
+                const isLagging = gameSpread.diff >= 2 && item.gamesPlayed === gameSpread.min;
 
-                  return (
-                    <tr
-                      key={item.member.id}
-                      className={cn(
-                        'transition-colors hover:bg-slate-50',
-                        isLagging && 'bg-amber-50/50',
-                      )}
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm font-black text-arena-ink">
-                            {item.member.name}
-                          </span>
-                          <span
-                            className={cn(
-                              'rounded border px-1.5 py-0.5 text-[10px] font-black',
-                              genderMeta.badgeClass,
-                            )}
-                          >
-                            {genderMeta.short}
-                          </span>
-                          <GradeBadge grade={item.member.grade} size="sm" />
-                          {isLagging && (
-                            <span className="rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-black text-amber-950">
-                              부족
-                            </span>
+                return (
+                  <li
+                    key={item.member.id}
+                    className={cn('px-4 py-3 space-y-2', isLagging && 'bg-amber-50/55')}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                        <span className="text-sm font-black text-arena-ink">
+                          {item.member.name}
+                        </span>
+                        <span
+                          className={cn(
+                            'rounded border px-1.5 py-0.5 text-[10px] font-black',
+                            genderMeta.badgeClass,
                           )}
-                        </div>
-                      </td>
-                      <td className="px-3 py-3">
-                        <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100 border border-slate-200">
-                          <div
-                            className={cn(
-                              'h-full rounded-full transition-all',
-                              isLagging ? 'bg-amber-500' : 'bg-court',
-                            )}
-                            style={{ width: `${Math.max(ratio, item.gamesPlayed > 0 ? 8 : 0)}%` }}
-                          />
-                        </div>
-                      </td>
-                      <td className="px-3 py-3 text-right">
-                        <span className="text-sm font-black text-arena-ink tabular-nums">
+                        >
+                          {genderMeta.short}
+                        </span>
+                        <GradeBadge grade={item.member.grade} size="sm" />
+                        {isLagging && (
+                          <span className="rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-black text-amber-950">
+                            부족
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 items-baseline gap-2 tabular-nums">
+                        <span className="text-sm font-black text-arena-ink">
                           {item.gamesPlayed}경기
                         </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
                         {item.wins > 0 || item.losses > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-extrabold tabular-nums">
+                          <span className="text-xs font-extrabold">
                             <span className="text-court-strong">{item.wins}승</span>
-                            <span className="text-slate-400">/</span>
+                            <span className="mx-0.5 text-slate-400">/</span>
                             <span className="text-rose-700">{item.losses}패</span>
                           </span>
                         ) : (
                           <span className="text-xs font-semibold text-slate-400">-</span>
                         )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                    </div>
+
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 border border-slate-200">
+                      <div
+                        className={cn(
+                          'h-full rounded-full transition-all',
+                          isLagging ? 'bg-amber-500' : 'bg-court',
+                        )}
+                        style={{ width: `${Math.max(ratio, item.gamesPlayed > 0 ? 8 : 0)}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* 태블릿·데스크톱 전용 4열 테이블 */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-black tracking-wider text-slate-500">
+                    <th className="px-4 py-2.5">회원</th>
+                    <th className="px-3 py-2.5 w-[42%]">경기 수 분포</th>
+                    <th className="px-3 py-2.5 text-right">오늘 경기</th>
+                    <th className="px-4 py-2.5 text-right">승 / 패</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {memberStats.map((item) => {
+                    const genderMeta = GENDER_META[item.member.gender];
+                    const ratio =
+                      gameSpread.max > 0 ? Math.round((item.gamesPlayed / gameSpread.max) * 100) : 0;
+                    const isLagging = gameSpread.diff >= 2 && item.gamesPlayed === gameSpread.min;
+
+                    return (
+                      <tr
+                        key={item.member.id}
+                        className={cn(
+                          'transition-colors hover:bg-slate-50',
+                          isLagging && 'bg-amber-50/50',
+                        )}
+                      >
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-sm font-black text-arena-ink">
+                              {item.member.name}
+                            </span>
+                            <span
+                              className={cn(
+                                'rounded border px-1.5 py-0.5 text-[10px] font-black',
+                                genderMeta.badgeClass,
+                              )}
+                            >
+                              {genderMeta.short}
+                            </span>
+                            <GradeBadge grade={item.member.grade} size="sm" />
+                            {isLagging && (
+                              <span className="rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-black text-amber-950">
+                                부족
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-3 py-3">
+                          <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100 border border-slate-200">
+                            <div
+                              className={cn(
+                                'h-full rounded-full transition-all',
+                                isLagging ? 'bg-amber-500' : 'bg-court',
+                              )}
+                              style={{ width: `${Math.max(ratio, item.gamesPlayed > 0 ? 8 : 0)}%` }}
+                            />
+                          </div>
+                        </td>
+                        <td className="px-3 py-3 text-right">
+                          <span className="text-sm font-black text-arena-ink tabular-nums">
+                            {item.gamesPlayed}경기
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {item.wins > 0 || item.losses > 0 ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-extrabold tabular-nums">
+                              <span className="text-court-strong">{item.wins}승</span>
+                              <span className="text-slate-400">/</span>
+                              <span className="text-rose-700">{item.losses}패</span>
+                            </span>
+                          ) : (
+                            <span className="text-xs font-semibold text-slate-400">-</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
-      {/* 종목 필터 + 완료 경기 리스트 (최신순, 승패 선택 기록) */}
+      {/* 종목 필터 + 완료 경기 리스트 (최신순, 승패·점수 일치 관리) */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-slate-200 bg-white p-3.5 shadow-xs">
           <div className="flex flex-wrap items-center gap-2">
@@ -387,7 +531,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
             })}
           </div>
 
-          <span className="text-xs font-bold text-slate-500">최신순 · A승/B승 선택 기록</span>
+          <span className="text-xs font-bold text-slate-500">최신순 · 승패·점수 선택 기록</span>
         </div>
 
         {filteredMatches.length === 0 ? (
@@ -401,15 +545,11 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
             {filteredMatches.map((record) => {
               const theme = MATCH_TYPE_META[record.matchType];
               const score = record.score;
-              const effectiveWinner: MatchWinner | undefined =
-                record.winner ??
-                (score && score.teamA !== score.teamB
-                  ? score.teamA > score.teamB
-                    ? 'A'
-                    : 'B'
-                  : undefined);
-              const teamAWon = effectiveWinner === 'A';
-              const teamBWon = effectiveWinner === 'B';
+              // record.winner를 단일 진실 공급원으로 사용 (해제 시 통계·화면 100% 일치)
+              const teamAWon = record.winner === 'A';
+              const teamBWon = record.winner === 'B';
+              const hasScoreWinnerMismatch = isWinnerScoreMismatch(score, record.winner);
+              const isEditingScore = editingScoreMatchId === record.id;
 
               return (
                 <article
@@ -437,7 +577,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
 
                     <button
                       type="button"
-                      onClick={() => onNotify(store.deleteMatchRecord(record.id))}
+                      onClick={() => setDeleteTarget(record)}
                       aria-label={`${theme.label} 경기 기록 삭제`}
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-700"
                     >
@@ -520,16 +660,115 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                     </div>
                   </div>
 
-                  {/* 선택적 승패 기록 버튼 (A승 / B승) */}
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="text-xs font-bold text-slate-500">승패 기록 (선택)</span>
+                  {/* 점수-승패 불일치 경고 + 원클릭 뒤집기 */}
+                  {hasScoreWinnerMismatch && score && (
+                    <div
+                      role="alert"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                        점수({score.teamA}:{score.teamB})와 선택된 승패({record.winner}승)가 다릅니다.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleFlipScore(record)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-amber-400 bg-white px-2.5 text-xs font-black text-amber-950 hover:bg-amber-100"
+                      >
+                        <ArrowLeftRight className="h-3.5 w-3.5" />
+                        점수 뒤집기 ({score.teamB}:{score.teamA})
+                      </button>
+                    </div>
+                  )}
+
+                  {/* 인라인 점수 입력/수정 패널 */}
+                  {isEditingScore && (
+                    <div className="rounded-xl border-2 border-arena-ink bg-slate-50 p-3 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-black text-arena-ink">
+                          점수 수정 (저장 시 승패 자동 반영)
+                        </span>
+                        {score && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onNotify(store.updateMatchScore(record.id, undefined));
+                              setEditingScoreMatchId(null);
+                            }}
+                            className="text-xs font-bold text-rose-700 hover:underline"
+                          >
+                            점수 삭제
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          max={99}
+                          placeholder="A팀 점수"
+                          aria-label="A팀 점수 수정"
+                          value={draftScoreA}
+                          onChange={(event) => setDraftScoreA(event.target.value)}
+                          className="min-h-[44px] w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-center text-base font-black text-arena-ink tabular-nums focus:border-court focus:outline-none"
+                        />
+                        <span className="text-base font-black text-slate-500">:</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          max={99}
+                          placeholder="B팀 점수"
+                          aria-label="B팀 점수 수정"
+                          value={draftScoreB}
+                          onChange={(event) => setDraftScoreB(event.target.value)}
+                          className="min-h-[44px] w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-center text-base font-black text-arena-ink tabular-nums focus:border-court focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingScoreMatchId(null)}
+                          className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                        >
+                          취소
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSaveScore(record.id)}
+                          className="min-h-[38px] rounded-lg bg-court px-4 text-xs font-black text-white hover:bg-court-strong"
+                        >
+                          점수 저장
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 선택적 승패 기록 버튼 (A승 / B승) + 점수 수정 */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenScoreEditor(record)}
+                      aria-expanded={isEditingScore}
+                      className={cn(
+                        'inline-flex min-h-[40px] items-center gap-1 rounded-xl border-2 px-3 text-xs font-black transition-colors',
+                        isEditingScore
+                          ? 'border-arena-ink bg-arena-ink text-volt'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100',
+                      )}
+                    >
+                      <Hash className="h-3.5 w-3.5" />
+                      {score ? '점수 수정' : '점수 입력'}
+                    </button>
+
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => handleToggleWinner(record.id, effectiveWinner, 'A')}
+                        onClick={() => handleToggleWinner(record.id, record.winner, 'A')}
                         aria-pressed={teamAWon}
                         className={cn(
-                          'flex min-h-[42px] min-w-[76px] items-center justify-center gap-1 rounded-xl border-2 px-3 text-xs font-black transition-all active:scale-[0.97]',
+                          'flex min-h-[42px] min-w-[74px] items-center justify-center gap-1 rounded-xl border-2 px-3 text-xs font-black transition-all active:scale-[0.97]',
                           teamAWon
                             ? 'border-court-strong bg-court text-white shadow-xs'
                             : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
@@ -540,10 +779,10 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleToggleWinner(record.id, effectiveWinner, 'B')}
+                        onClick={() => handleToggleWinner(record.id, record.winner, 'B')}
                         aria-pressed={teamBWon}
                         className={cn(
-                          'flex min-h-[42px] min-w-[76px] items-center justify-center gap-1 rounded-xl border-2 px-3 text-xs font-black transition-all active:scale-[0.97]',
+                          'flex min-h-[42px] min-w-[74px] items-center justify-center gap-1 rounded-xl border-2 px-3 text-xs font-black transition-all active:scale-[0.97]',
                           teamBWon
                             ? 'border-court-strong bg-court text-white shadow-xs'
                             : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
@@ -560,6 +799,21 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
           </div>
         )}
       </section>
+
+      {/* 경기 기록 삭제 확인 모달 (참여자 경기 수 동시 차감 안내) */}
+      <ConfirmModal
+        open={deleteTarget !== null}
+        title="이 경기 기록을 삭제할까요?"
+        description={
+          deleteTarget
+            ? `${deleteTarget.courtLabel} ${MATCH_TYPE_META[deleteTarget.matchType].label} (${deleteTarget.teamANames.join('·')} vs ${deleteTarget.teamBNames.join('·')}) 기록을 삭제합니다.\n참여한 선수 4명의 오늘 경기 수도 1경기씩 함께 차감됩니다.`
+            : ''
+        }
+        confirmLabel="기록 삭제"
+        tone="danger"
+        onConfirm={handleConfirmDeleteRecord}
+        onCancel={() => setDeleteTarget(null)}
+      />
 
       {/* 오늘 모임 종료 (새 모임 시작) 확인 모달 */}
       <ConfirmModal

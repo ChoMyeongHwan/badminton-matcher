@@ -30,6 +30,11 @@ import {
   validateUndoCompletedMatch,
 } from '@/utils/courtMatchUndo';
 import type { CompletedMatchUndoSnapshot } from '@/utils/courtMatchUndo';
+import {
+  deriveWinnerFromScore,
+  removeMatchRecordAndSyncMembers,
+  updateMatchScoreInRecords,
+} from '@/utils/matchRecordOps';
 import type {
   ClubBackupPayload,
   ClubSettings,
@@ -1099,15 +1104,43 @@ export function useClubStore() {
     [setMatches],
   );
 
+  const updateMatchScore = useCallback(
+    (matchId: string, score: MatchScore | undefined): ActionResult => {
+      setMatches((prev) => updateMatchScoreInRecords(matchId, score, prev));
+      if (!score) {
+        return { ok: true, message: '경기 점수를 삭제했습니다.' };
+      }
+      const winner = deriveWinnerFromScore(score);
+      const winnerLabel = winner === 'A' ? ' · A승' : winner === 'B' ? ' · B승' : ' · 동점';
+      return {
+        ok: true,
+        message: `경기 점수를 ${Math.floor(score.teamA)}:${Math.floor(score.teamB)}${winnerLabel}으로 저장했습니다.`,
+      };
+    },
+    [setMatches],
+  );
+
   const deleteMatchRecord = useCallback(
     (matchId: string): ActionResult => {
+      const latest = latestStateRef.current;
+      const sync = removeMatchRecordAndSyncMembers(matchId, latest.matches, latest.members);
+      if (!sync.deletedRecord) {
+        return { ok: false, message: '삭제할 경기 기록을 찾을 수 없습니다.' };
+      }
       if (lastCompletedUndoRef.current?.createdRecordId === matchId) {
         lastCompletedUndoRef.current = null;
       }
-      setMatches((prev) => prev.filter((record) => record.id !== matchId));
-      return { ok: true, message: '선택한 경기 기록을 삭제했습니다.' };
+      setMatches(sync.nextMatches);
+      setMembers(sync.nextMembers);
+      return {
+        ok: true,
+        message:
+          sync.affectedMemberCount > 0
+            ? `경기 기록을 삭제하고 참여자 ${sync.affectedMemberCount}명의 경기 수를 차감했습니다.`
+            : '선택한 경기 기록을 삭제했습니다.',
+      };
     },
-    [setMatches],
+    [setMatches, setMembers],
   );
 
   const updateSettings = useCallback(
@@ -1338,6 +1371,7 @@ export function useClubStore() {
     undoLastCompletedMatch,
     cancelCourtMatch,
     updateMatchWinner,
+    updateMatchScore,
     deleteMatchRecord,
     updateSettings,
     endTodaySession,

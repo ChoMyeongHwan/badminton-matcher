@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent, FocusEvent, FormEvent } from 'react';
 import {
   Check,
   Download,
@@ -73,19 +73,51 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
   const [clubNameDraft, setClubNameDraft] = useState(store.settings.clubName);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirmType>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const clubNameFormRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     setClubNameDraft(store.settings.clubName);
   }, [store.settings.clubName]);
 
-  const handleSaveClubName = (event: FormEvent) => {
-    event.preventDefault();
+  const trimmedClubName = clubNameDraft.trim();
+  const isClubNameDirty = trimmedClubName !== store.settings.clubName;
+  const isClubNameEmpty = trimmedClubName.length === 0;
+
+  const highestPlayingCourtNumber = useMemo(
+    () =>
+      store.courts.reduce(
+        (maxNum, court) => (court.status === 'playing' ? Math.max(maxNum, court.number) : maxNum),
+        0,
+      ),
+    [store.courts],
+  );
+
+  const commitClubName = () => {
     const trimmed = clubNameDraft.trim();
     if (!trimmed) {
-      onNotify({ ok: false, message: '모임 이름을 입력해 주세요.' });
+      setClubNameDraft(store.settings.clubName);
+      onNotify({ ok: false, message: '모임 이름은 비워둘 수 없어 기존 이름으로 유지했습니다.' });
+      return;
+    }
+    if (trimmed === store.settings.clubName) {
       return;
     }
     onNotify(store.updateSettings({ clubName: trimmed }));
+  };
+
+  const handleSaveClubName = (event: FormEvent) => {
+    event.preventDefault();
+    commitClubName();
+  };
+
+  const handleClubNameBlur = (event: FocusEvent<HTMLInputElement>) => {
+    // 폼 내부의 [저장] 버튼 클릭으로 포커스가 이동할 때는 onSubmit에서 1회만 저장
+    if (event.relatedTarget && clubNameFormRef.current?.contains(event.relatedTarget as Node)) {
+      return;
+    }
+    if (clubNameDraft.trim() !== store.settings.clubName) {
+      commitClubName();
+    }
   };
 
   const handleCourtCountChange = (delta: number) => {
@@ -180,11 +212,26 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
           <h3 className="text-base font-black text-arena-ink">모임 및 코트 설정</h3>
         </div>
 
-        {/* 모임 이름 */}
-        <form onSubmit={handleSaveClubName} className="space-y-2">
-          <label htmlFor="club-name-input" className="block text-xs font-black text-slate-700">
-            모임 이름
-          </label>
+        {/* 모임 이름 (포커스 해제 시 자동 저장 + 미저장 상태 표시) */}
+        <form ref={clubNameFormRef} onSubmit={handleSaveClubName} className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="club-name-input" className="block text-xs font-black text-slate-700">
+              모임 이름
+            </label>
+            {isClubNameEmpty ? (
+              <span className="rounded-md bg-rose-100 px-2 py-0.5 text-[11px] font-black text-rose-800">
+                이름을 입력해 주세요
+              </span>
+            ) : isClubNameDirty ? (
+              <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-900">
+                저장되지 않은 변경 · 포커스 해제 시 자동 저장
+              </span>
+            ) : (
+              <span className="rounded-md bg-court-soft px-2 py-0.5 text-[11px] font-bold text-court-strong">
+                저장됨
+              </span>
+            )}
+          </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
               id="club-name-input"
@@ -192,13 +239,25 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
               maxLength={32}
               value={clubNameDraft}
               onChange={(event) => setClubNameDraft(event.target.value)}
-              className="min-h-[48px] flex-1 rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-arena-ink focus:border-court focus:outline-none"
+              onBlur={handleClubNameBlur}
+              className={cn(
+                'min-h-[48px] flex-1 rounded-xl border-2 bg-white px-4 text-sm font-bold text-arena-ink focus:outline-none',
+                isClubNameDirty
+                  ? 'border-amber-400 focus:border-court'
+                  : 'border-slate-300 focus:border-court',
+              )}
             />
             <button
               type="submit"
-              className="flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-arena-ink px-5 text-sm font-black text-white hover:bg-arena-panel active:scale-[0.98]"
+              disabled={!isClubNameDirty || isClubNameEmpty}
+              className={cn(
+                'flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-black transition-all active:scale-[0.98]',
+                isClubNameDirty && !isClubNameEmpty
+                  ? 'bg-court text-white shadow-xs hover:bg-court-strong'
+                  : 'cursor-not-allowed bg-slate-200 text-slate-500',
+              )}
             >
-              <Check className="h-4 w-4 text-volt" />
+              <Check className="h-4 w-4" />
               저장
             </button>
           </div>
@@ -212,18 +271,28 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
               <p className="text-xs font-semibold text-slate-600">
                 실제 체육관 대관 코트 수에 맞춰 1개부터 6개까지 바로 조절합니다.
               </p>
+              {highestPlayingCourtNumber > 0 && (
+                <p className="mt-1 text-[11px] font-extrabold text-amber-800">
+                  현재 {highestPlayingCourtNumber}번 코트에서 경기 중이라 {highestPlayingCourtNumber}코트 미만으로 줄일 수 없습니다.
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-3 self-end sm:self-auto">
               <button
                 type="button"
                 disabled={store.settings.courtCount <= MIN_COURT_COUNT}
+                aria-disabled={
+                  store.settings.courtCount <= Math.max(MIN_COURT_COUNT, highestPlayingCourtNumber)
+                }
                 onClick={() => handleCourtCountChange(-1)}
                 aria-label="코트 수 감소"
                 className={cn(
                   'flex h-12 w-12 items-center justify-center rounded-xl border-2 font-black transition-all',
                   store.settings.courtCount <= MIN_COURT_COUNT
                     ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
-                    : 'border-slate-300 bg-white text-arena-ink hover:bg-slate-100 active:scale-[0.96]',
+                    : store.settings.courtCount <= highestPlayingCourtNumber
+                      ? 'border-dashed border-slate-300 bg-slate-100/80 text-slate-400 opacity-75 hover:bg-slate-100'
+                      : 'border-slate-300 bg-white text-arena-ink hover:bg-slate-100 active:scale-[0.96]',
                 )}
               >
                 <Minus className="h-5 w-5" />
@@ -251,19 +320,33 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
           <div className="grid grid-cols-6 gap-2">
             {COURT_PRESETS.map((count) => {
               const isActive = store.settings.courtCount === count;
+              const isBlockedByPlaying = count < highestPlayingCourtNumber;
               return (
                 <button
                   key={count}
                   type="button"
+                  aria-disabled={isBlockedByPlaying}
+                  title={
+                    isBlockedByPlaying
+                      ? `${count + 1}번 이상 코트가 경기 중이라 축소할 수 없습니다`
+                      : `${count}개 코트로 설정`
+                  }
                   onClick={() => onNotify(store.updateSettings({ courtCount: count }))}
                   className={cn(
-                    'min-h-[44px] rounded-xl border-2 text-sm font-black tabular-nums transition-all active:scale-[0.97]',
+                    'flex min-h-[48px] flex-col items-center justify-center rounded-xl border-2 text-sm font-black tabular-nums transition-all active:scale-[0.97]',
                     isActive
                       ? 'border-arena-ink bg-arena-ink text-volt'
-                      : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
+                      : isBlockedByPlaying
+                        ? 'border-dashed border-slate-300 bg-slate-100/80 text-slate-400 opacity-75 hover:bg-slate-100'
+                        : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
                   )}
                 >
-                  {count}
+                  <span>{count}</span>
+                  {isBlockedByPlaying && (
+                    <span className="text-[9px] font-extrabold leading-none text-slate-400">
+                      경기 중
+                    </span>
+                  )}
                 </button>
               );
             })}
