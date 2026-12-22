@@ -79,14 +79,14 @@ export function MemberFormModal({
       aria-modal="true"
       aria-labelledby="member-modal-title"
       onClick={onClose}
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-arena-ink/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
       <div
         onClick={(event) => event.stopPropagation()}
         className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
       >
         <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200">
-          <h3 id="member-modal-title" className="text-lg font-black text-slate-950">
+          <h3 id="member-modal-title" className="text-lg font-black text-arena-ink">
             {editingMember ? '회원 정보 수정' : '새 회원 등록'}
           </h3>
           <button
@@ -114,7 +114,7 @@ export function MemberFormModal({
               placeholder="예: 홍길동"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="mt-1.5 min-h-[48px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-bold text-slate-950 placeholder:text-slate-400 focus:border-slate-950 focus:outline-none"
+              className="mt-1.5 min-h-[48px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-bold text-arena-ink placeholder:text-slate-400 focus:border-court focus:outline-none"
             />
           </div>
 
@@ -165,7 +165,7 @@ export function MemberFormModal({
                     className={cn(
                       'flex min-h-[52px] flex-col items-center justify-center rounded-xl border-2 px-1 py-1.5 text-xs font-black transition-all active:scale-[0.97]',
                       isSelected
-                        ? 'border-slate-950 bg-slate-950 text-emerald-300 shadow-xs'
+                        ? 'border-arena-ink bg-arena-ink text-volt shadow-xs'
                         : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
                     )}
                   >
@@ -217,7 +217,7 @@ export function MemberFormModal({
                   'flex min-h-[48px] min-w-[74px] items-center justify-center gap-1 rounded-xl border-2 text-sm font-black transition-all active:scale-[0.96]',
                   skillScore <= SKILL_SCORE_MIN
                     ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
-                    : 'border-slate-300 bg-white text-slate-950 hover:bg-slate-100',
+                    : 'border-slate-300 bg-white text-arena-ink hover:bg-slate-100',
                 )}
               >
                 <Minus className="h-4 w-4" />
@@ -225,7 +225,7 @@ export function MemberFormModal({
               </button>
 
               <div className="text-center">
-                <div className="text-2xl font-black text-slate-950 tabular-nums">
+                <div className="text-2xl font-black text-arena-ink tabular-nums">
                   {formatSkillScore(skillScore)}
                   <span className="ml-0.5 text-sm font-bold text-slate-500">점</span>
                 </div>
@@ -233,7 +233,7 @@ export function MemberFormModal({
                   {scoreDiff === 0 ? (
                     <span className="text-slate-500">{SKILL_GRADE_META[grade].label} 기본값</span>
                   ) : scoreDiff > 0 ? (
-                    <span className="text-emerald-700">
+                    <span className="text-court-strong">
                       {SKILL_GRADE_META[grade].label} 기준 +{scoreDiff}
                     </span>
                   ) : (
@@ -253,7 +253,7 @@ export function MemberFormModal({
                   'flex min-h-[48px] min-w-[74px] items-center justify-center gap-1 rounded-xl border-2 text-sm font-black transition-all active:scale-[0.96]',
                   skillScore >= SKILL_SCORE_MAX
                     ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
-                    : 'border-slate-300 bg-white text-slate-950 hover:bg-slate-100',
+                    : 'border-slate-300 bg-white text-arena-ink hover:bg-slate-100',
                 )}
               >
                 <Plus className="h-4 w-4" />
@@ -274,7 +274,7 @@ export function MemberFormModal({
               placeholder="예: 게스트, 신규, 레슨생"
               value={memo}
               onChange={(event) => setMemo(event.target.value)}
-              className="mt-1.5 min-h-[48px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-slate-950 placeholder:text-slate-400 focus:border-slate-950 focus:outline-none"
+              className="mt-1.5 min-h-[48px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-arena-ink placeholder:text-slate-400 focus:border-court focus:outline-none"
             />
           </div>
 
@@ -292,7 +292,7 @@ export function MemberFormModal({
               className={cn(
                 'flex min-h-[52px] items-center justify-center gap-2 rounded-xl text-sm font-black shadow-sm transition-all',
                 name.trim()
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98]'
+                  ? 'bg-court text-white hover:bg-court-strong active:scale-[0.98]'
                   : 'cursor-not-allowed bg-slate-200 text-slate-500',
               )}
             >

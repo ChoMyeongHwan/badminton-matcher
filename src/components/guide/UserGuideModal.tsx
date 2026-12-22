@@ -147,7 +147,7 @@ export function UserGuideModal({
       aria-modal="true"
       aria-labelledby="user-guide-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/70 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-arena-ink/70 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
       <div
         onClick={(event) => event.stopPropagation()}
@@ -233,7 +233,7 @@ export function UserGuideModal({
 
           {/* 자주 묻는 질문 (FAQ) */}
           <section className="space-y-2.5">
-            <h3 className="px-1 text-sm font-black text-slate-950">자주 묻는 질문</h3>
+            <h3 className="px-1 text-sm font-black text-arena-ink">자주 묻는 질문</h3>
             <div className="space-y-2">
               {FAQ_ITEMS.map((faq, index) => {
                 const isOpen = openFaqIndex === index;
@@ -246,7 +246,7 @@ export function UserGuideModal({
                       type="button"
                       onClick={() => setOpenFaqIndex(isOpen ? null : index)}
                       aria-expanded={isOpen}
-                      className="flex min-h-[50px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs sm:text-sm font-black text-slate-950 hover:bg-slate-100"
+                      className="flex min-h-[50px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs sm:text-sm font-black text-arena-ink hover:bg-slate-100"
                     >
                       <span>Q. {faq.question}</span>
                       <ChevronDown

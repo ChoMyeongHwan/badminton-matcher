@@ -80,7 +80,7 @@ export const SKILL_GRADE_META: Record<SkillGrade, SkillGradeMeta> = {
     label: 'S(선출)',
     fullLabel: 'S · 선수 출신',
     score: 8.5,
-    badgeClass: 'bg-amber-400 text-slate-950 border-amber-500',
+    badgeClass: 'bg-amber-400 text-arena-ink border-amber-500',
   },
   A: {
     label: 'A조',

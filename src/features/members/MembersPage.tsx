@@ -195,7 +195,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
       </section>
 
       {/* 검색 + 성별/급수/출석 다중 필터 툴바 */}
-      <section className="rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-xs space-y-3">
+      <section className="rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-xs space-y-3">
         {/* 검색창 + 전체 출석/해제 */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
@@ -206,7 +206,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="회원 이름 또는 메모 검색..."
               aria-label="회원 이름 검색"
-              className="min-h-[48px] w-full rounded-xl border-2 border-slate-300 bg-slate-50 pr-10 pl-11 text-sm font-bold text-slate-950 placeholder:text-slate-400 focus:border-slate-950 focus:bg-white focus:outline-none"
+              className="min-h-[48px] w-full rounded-xl border-2 border-slate-300 bg-slate-50 pr-10 pl-11 text-sm font-bold text-arena-ink placeholder:text-slate-400 focus:border-court focus:bg-white focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -226,7 +226,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
               onClick={() => onNotify(store.setAllAttendance(true))}
               className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border-2 border-slate-300 bg-white px-3.5 text-xs font-black text-slate-800 hover:bg-slate-100 active:scale-[0.98]"
             >
-              <UserCheck className="h-4 w-4 text-emerald-600" />
+              <UserCheck className="h-4 w-4 text-court" />
               전체 출석
             </button>
             <button
@@ -256,7 +256,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                     className={cn(
                       'min-h-[38px] rounded-xl border-2 px-3 text-xs font-black transition-all',
                       isActive
-                        ? 'border-emerald-700 bg-emerald-600 text-white'
+                        ? 'border-court-strong bg-court text-white'
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100',
                     )}
                   >
@@ -283,7 +283,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                           ? 'border-blue-700 bg-blue-600 text-white'
                           : item.id === 'F'
                             ? 'border-rose-700 bg-rose-600 text-white'
-                            : 'border-slate-950 bg-slate-950 text-white'
+                            : 'border-arena-ink bg-arena-ink text-volt'
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100',
                     )}
                   >
@@ -304,7 +304,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                 className={cn(
                   'min-h-[38px] shrink-0 rounded-xl border-2 px-3 text-xs font-black transition-all',
                   gradeFilter === 'all'
-                    ? 'border-slate-950 bg-slate-950 text-white'
+                    ? 'border-arena-ink bg-arena-ink text-volt'
                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100',
                 )}
               >
@@ -320,7 +320,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                     className={cn(
                       'min-h-[38px] shrink-0 rounded-xl border-2 px-3 text-xs font-black transition-all whitespace-nowrap',
                       isActive
-                        ? 'border-slate-950 bg-slate-950 text-emerald-300'
+                        ? 'border-arena-ink bg-arena-ink text-volt'
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100',
                     )}
                   >
@@ -370,7 +370,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-5 text-sm font-black text-slate-950 hover:bg-slate-100"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-arena-ink bg-white px-5 text-sm font-black text-arena-ink hover:bg-slate-100"
               >
                 <RotateCcw className="h-4 w-4" />
                 필터 초기화
@@ -379,7 +379,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
               <button
                 type="button"
                 onClick={() => handleOpenAdd()}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-black text-white hover:bg-emerald-700"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-court px-5 text-sm font-black text-white hover:bg-court-strong"
               >
                 <UserPlus className="h-5 w-5" />
                 새 회원 등록하기
@@ -412,7 +412,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                 className={cn(
                   'group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-3.5 shadow-2xs transition-all select-none active:scale-[0.99]',
                   member.isAttending
-                    ? 'border-emerald-500 bg-emerald-50/35 hover:bg-emerald-50/70'
+                    ? 'border-court bg-court-soft/65 hover:bg-court-soft'
                     : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
                 )}
               >
@@ -422,7 +422,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                     className={cn(
                       'flex min-h-[52px] min-w-[66px] shrink-0 flex-col items-center justify-center rounded-xl border-2 px-2 text-[11px] font-black transition-colors',
                       member.isAttending
-                        ? 'border-emerald-700 bg-emerald-600 text-white shadow-xs'
+                        ? 'border-court-strong bg-court text-white shadow-xs'
                         : 'border-slate-300 bg-slate-100 text-slate-500',
                     )}
                   >
@@ -438,7 +438,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="truncate text-base font-black text-slate-950">
+                      <span className="truncate text-base font-black text-arena-ink">
                         {member.name}
                       </span>
                       <span
@@ -508,7 +508,7 @@ export function MembersPage({ store, onNotify }: MembersPageProps) {
                       className={cn(
                         'flex h-11 w-11 items-center justify-center rounded-xl border transition-colors',
                         member.isResting
-                          ? 'border-emerald-300 bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                          ? 'border-teal-300 bg-court-soft text-court-strong hover:bg-teal-100'
                           : 'border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100',
                       )}
                     >

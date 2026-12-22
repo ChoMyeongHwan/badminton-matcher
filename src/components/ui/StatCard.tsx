@@ -38,7 +38,7 @@ export function StatCard({
         {icon && <span className="text-slate-500">{icon}</span>}
       </div>
       <div className="mt-1.5 flex items-baseline gap-2">
-        <span className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 tabular-nums">
+        <span className="text-2xl sm:text-3xl font-black tracking-tight text-arena-ink tabular-nums">
           {value}
         </span>
         {sublabel && <span className="text-xs font-semibold text-slate-600">{sublabel}</span>}

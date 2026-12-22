@@ -61,7 +61,7 @@ export function PlayerSlotButton({
         isSelected
           ? 'border-amber-500 bg-amber-100 ring-2 ring-amber-400'
           : isSwapTarget
-            ? 'border-dashed border-emerald-500 bg-white hover:bg-emerald-50'
+            ? 'border-dashed border-court bg-white hover:bg-court-soft'
             : 'border-slate-200 bg-white hover:border-slate-400',
       )}
     >
@@ -76,7 +76,7 @@ export function PlayerSlotButton({
         </span>
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-sm sm:text-base font-black text-slate-950">
+            <span className="truncate text-sm sm:text-base font-black text-arena-ink">
               {member.name}
             </span>
             {isSelected && (
@@ -94,7 +94,7 @@ export function PlayerSlotButton({
       <div className="flex shrink-0 items-center gap-1">
         {showGrade && <GradeBadge grade={member.grade} size="sm" />}
         {isSwapTarget && (
-          <ArrowLeftRight className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+          <ArrowLeftRight className="h-3.5 w-3.5 text-court" aria-hidden="true" />
         )}
       </div>
     </button>
@@ -191,10 +191,10 @@ export function CourtCard({
       {/* 코트 헤더: 코트명 + 실시간 경과 타이머 + 밸런스/종목 배지 */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-4 py-3">
         <div className="flex items-center gap-2 min-w-0">
-          <h3 className="text-lg font-black tracking-tight text-slate-950">{court.label}</h3>
+          <h3 className="text-lg font-black tracking-tight text-arena-ink">{court.label}</h3>
           {isPlaying && liveMatch ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-2.5 py-1 text-xs font-black text-emerald-300 tabular-nums">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-arena-ink px-2.5 py-1 text-xs font-black text-volt tabular-nums">
+              <span className="h-2 w-2 rounded-full bg-volt animate-pulse" />
               <Clock className="h-3.5 w-3.5" />
               {formatElapsedTimer(liveMatch.startedAt, now)}
             </span>
@@ -225,12 +225,12 @@ export function CourtCard({
       {isPlaying && liveMatch ? (
         <div className="flex flex-1 flex-col justify-between p-4 space-y-3.5">
           {/* 2v2 배드민턴 코트 배치 (선수 탭-투-스왑 지원) */}
-          <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/55 p-3 space-y-2.5">
+          <div className="rounded-2xl border-2 border-teal-200 bg-court-soft/80 p-3 space-y-2.5">
             {/* A팀 */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-black text-emerald-950">A팀</span>
-                <span className="text-xs font-extrabold text-emerald-900 tabular-nums">
+                <span className="text-xs font-black text-teal-950">A팀</span>
+                <span className="text-xs font-extrabold text-court-strong tabular-nums">
                   합산 {formatSkillScore(balance.teamAScore)} · 평균{' '}
                   {formatSkillScore(balance.teamAAvg)}
                 </span>
@@ -257,18 +257,18 @@ export function CourtCard({
 
             {/* 네트 디바이더 */}
             <div className="relative flex items-center py-0.5">
-              <div className="flex-1 border-t-2 border-dashed border-emerald-400" />
-              <span className="mx-3 rounded-full bg-slate-950 px-2.5 py-0.5 text-[11px] font-black tracking-wider text-white">
+              <div className="flex-1 border-t-2 border-dashed border-teal-400" />
+              <span className="mx-3 rounded-full bg-arena-ink px-2.5 py-0.5 text-[11px] font-black tracking-wider text-volt">
                 VS
               </span>
-              <div className="flex-1 border-t-2 border-dashed border-emerald-400" />
+              <div className="flex-1 border-t-2 border-dashed border-teal-400" />
             </div>
 
             {/* B팀 */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-black text-emerald-950">B팀</span>
-                <span className="text-xs font-extrabold text-emerald-900 tabular-nums">
+                <span className="text-xs font-black text-teal-950">B팀</span>
+                <span className="text-xs font-extrabold text-court-strong tabular-nums">
                   합산 {formatSkillScore(balance.teamBScore)} · 평균{' '}
                   {formatSkillScore(balance.teamBAvg)}
                 </span>
@@ -296,9 +296,9 @@ export function CourtCard({
 
           {/* 선택 점수 입력 패널 */}
           {showScoreInputs && (
-            <div className="rounded-xl border-2 border-slate-900 bg-slate-50 p-3 space-y-2">
+            <div className="rounded-xl border-2 border-arena-ink bg-slate-50 p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-slate-900">
+                <span className="text-xs font-black text-arena-ink">
                   최종 점수 입력 (선택 · 기본 {defaultTargetScore}점)
                 </span>
                 <button
@@ -308,7 +308,7 @@ export function CourtCard({
                     setScoreA('');
                     setScoreB('');
                   }}
-                  className="text-xs font-bold text-slate-500 hover:text-slate-900"
+                  className="text-xs font-bold text-slate-500 hover:text-arena-ink"
                 >
                   숨기기
                 </button>
@@ -323,7 +323,7 @@ export function CourtCard({
                   value={scoreA}
                   onChange={(event) => setScoreA(event.target.value)}
                   aria-label="A팀 점수"
-                  className="min-h-[46px] w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-center text-lg font-black text-slate-950 tabular-nums focus:border-slate-950 focus:outline-none"
+                  className="min-h-[46px] w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-center text-lg font-black text-arena-ink tabular-nums focus:border-court focus:outline-none"
                 />
                 <span className="text-lg font-black text-slate-500">:</span>
                 <input
@@ -335,7 +335,7 @@ export function CourtCard({
                   value={scoreB}
                   onChange={(event) => setScoreB(event.target.value)}
                   aria-label="B팀 점수"
-                  className="min-h-[46px] w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-center text-lg font-black text-slate-950 tabular-nums focus:border-slate-950 focus:outline-none"
+                  className="min-h-[46px] w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-center text-lg font-black text-arena-ink tabular-nums focus:border-court focus:outline-none"
                 />
               </div>
             </div>
@@ -346,9 +346,9 @@ export function CourtCard({
             <button
               type="button"
               onClick={handleComplete}
-              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-black text-white shadow-sm transition-transform hover:bg-slate-800 active:scale-[0.98]"
+              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-arena-ink px-4 text-sm font-black text-white shadow-sm transition-transform hover:bg-arena-panel active:scale-[0.98]"
             >
-              <Check className="h-5 w-5 text-emerald-400 stroke-[3]" />
+              <Check className="h-5 w-5 text-volt stroke-[3]" />
               경기 완료
             </button>
 
@@ -360,7 +360,7 @@ export function CourtCard({
               className={cn(
                 'flex min-h-[52px] shrink-0 items-center justify-center gap-1 rounded-xl border-2 px-3 text-xs font-black transition-all active:scale-[0.97]',
                 showScoreInputs
-                  ? 'border-slate-950 bg-slate-900 text-emerald-300'
+                  ? 'border-arena-ink bg-arena-ink text-volt'
                   : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
               )}
             >
@@ -381,10 +381,10 @@ export function CourtCard({
       ) : (
         <div className="flex flex-1 flex-col justify-between p-4 space-y-3.5">
           <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-emerald-600 shadow-2xs">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-teal-200 bg-court-soft text-court shadow-2xs">
               <Play className="h-5 w-5 fill-current" />
             </div>
-            <p className="mt-2.5 text-sm font-extrabold text-slate-900">
+            <p className="mt-2.5 text-sm font-extrabold text-arena-ink">
               {hasQueuedMatch
                 ? '다음 예정 경기를 바로 투입할 수 있습니다'
                 : waitingTotalCount >= 4
@@ -403,7 +403,7 @@ export function CourtCard({
               <button
                 type="button"
                 onClick={() => onDeployNextQueue(court.id)}
-                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-black text-emerald-300 shadow-sm transition-all hover:bg-slate-800 active:scale-[0.98]"
+                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-arena-ink px-4 text-sm font-black text-volt shadow-sm transition-all hover:bg-arena-panel active:scale-[0.98]"
               >
                 <ArrowDownToLine className="h-5 w-5" />
                 다음 예정 경기 바로 투입
@@ -416,7 +416,7 @@ export function CourtCard({
               className={cn(
                 'flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-black shadow-sm transition-all active:scale-[0.98]',
                 waitingTotalCount >= 4
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  ? 'bg-court text-white hover:bg-court-strong'
                   : 'bg-slate-200 text-slate-600 hover:bg-slate-300',
               )}
             >

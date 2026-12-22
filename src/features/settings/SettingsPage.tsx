@@ -174,10 +174,10 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       {/* 1. 모임 및 코트 설정 */}
-      <section className="rounded-2xl border-2 border-slate-300 bg-white p-5 shadow-xs space-y-5">
+      <section className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-xs space-y-5">
         <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-          <SlidersHorizontal className="h-5 w-5 text-emerald-700" />
-          <h3 className="text-base font-black text-slate-950">모임 및 코트 설정</h3>
+          <SlidersHorizontal className="h-5 w-5 text-court" />
+          <h3 className="text-base font-black text-arena-ink">모임 및 코트 설정</h3>
         </div>
 
         {/* 모임 이름 */}
@@ -192,13 +192,13 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
               maxLength={32}
               value={clubNameDraft}
               onChange={(event) => setClubNameDraft(event.target.value)}
-              className="min-h-[48px] flex-1 rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-slate-950 focus:border-slate-950 focus:outline-none"
+              className="min-h-[48px] flex-1 rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-arena-ink focus:border-court focus:outline-none"
             />
             <button
               type="submit"
-              className="flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-5 text-sm font-black text-white hover:bg-slate-800 active:scale-[0.98]"
+              className="flex min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-arena-ink px-5 text-sm font-black text-white hover:bg-arena-panel active:scale-[0.98]"
             >
-              <Check className="h-4 w-4 text-emerald-400" />
+              <Check className="h-4 w-4 text-volt" />
               저장
             </button>
           </div>
@@ -208,7 +208,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-black text-slate-950">운영 코트 수 (1-6코트 · 기본 2코트)</p>
+              <p className="text-sm font-black text-arena-ink">운영 코트 수 (1-6코트 · 기본 2코트)</p>
               <p className="text-xs font-semibold text-slate-600">
                 실제 체육관 대관 코트 수에 맞춰 1개부터 6개까지 바로 조절합니다.
               </p>
@@ -223,12 +223,12 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
                   'flex h-12 w-12 items-center justify-center rounded-xl border-2 font-black transition-all',
                   store.settings.courtCount <= MIN_COURT_COUNT
                     ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
-                    : 'border-slate-300 bg-white text-slate-950 hover:bg-slate-100 active:scale-[0.96]',
+                    : 'border-slate-300 bg-white text-arena-ink hover:bg-slate-100 active:scale-[0.96]',
                 )}
               >
                 <Minus className="h-5 w-5" />
               </button>
-              <span className="w-12 text-center text-2xl font-black text-slate-950 tabular-nums">
+              <span className="w-12 text-center text-2xl font-black text-arena-ink tabular-nums">
                 {store.settings.courtCount}
               </span>
               <button
@@ -240,7 +240,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
                   'flex h-12 w-12 items-center justify-center rounded-xl border-2 font-black transition-all',
                   store.settings.courtCount >= MAX_COURT_COUNT
                     ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
-                    : 'border-slate-300 bg-white text-slate-950 hover:bg-slate-100 active:scale-[0.96]',
+                    : 'border-slate-300 bg-white text-arena-ink hover:bg-slate-100 active:scale-[0.96]',
                 )}
               >
                 <Plus className="h-5 w-5" />
@@ -259,7 +259,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
                   className={cn(
                     'min-h-[44px] rounded-xl border-2 text-sm font-black tabular-nums transition-all active:scale-[0.97]',
                     isActive
-                      ? 'border-slate-950 bg-slate-950 text-emerald-300'
+                      ? 'border-arena-ink bg-arena-ink text-volt'
                       : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
                   )}
                 >
@@ -284,7 +284,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
                   className={cn(
                     'min-h-[48px] rounded-xl border-2 text-sm font-black transition-all',
                     isActive
-                      ? 'border-slate-950 bg-slate-950 text-emerald-300'
+                      ? 'border-arena-ink bg-arena-ink text-volt'
                       : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
                   )}
                 >
@@ -297,9 +297,9 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
       </section>
 
       {/* 2. 기본 매칭 옵션 */}
-      <section className="rounded-2xl border-2 border-slate-300 bg-white p-5 shadow-xs space-y-5">
+      <section className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-xs space-y-5">
         <div className="border-b border-slate-200 pb-3">
-          <h3 className="text-base font-black text-slate-950">기본 매칭 옵션</h3>
+          <h3 className="text-base font-black text-arena-ink">기본 매칭 옵션</h3>
           <p className="mt-0.5 text-xs font-semibold text-slate-600">
             같은 사람 중복 방지 강도와 팀 급수 차이 허용 기준을 모임 분위기에 맞게 조정합니다.
           </p>
@@ -328,7 +328,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
                   className={cn(
                     'flex min-h-[60px] flex-col items-center justify-center rounded-xl border-2 px-2 py-2 text-center transition-all active:scale-[0.97]',
                     isSelected
-                      ? 'border-emerald-600 bg-emerald-50 text-slate-950 shadow-2xs'
+                      ? 'border-court bg-court-soft text-arena-ink shadow-2xs'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
                   )}
                 >
@@ -345,7 +345,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
         {/* 급수(점수) 차이 허용치 */}
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
           <div>
-            <p className="text-sm font-black text-slate-950">급수(점수) 차이 허용치</p>
+            <p className="text-sm font-black text-arena-ink">급수(점수) 차이 허용치</p>
             <p className="mt-0.5 text-xs font-semibold text-slate-600">
               양 팀 합산 실력 점수 차이가 허용치를 넘으면 코트 카드에{' '}
               <span className="font-black text-amber-800">차이큼</span> 배지로 표시됩니다.
@@ -365,7 +365,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
                   className={cn(
                     'min-h-[44px] rounded-xl border-2 px-3.5 text-xs sm:text-sm font-black tabular-nums transition-all active:scale-[0.97]',
                     isSelected
-                      ? 'border-slate-950 bg-slate-950 text-emerald-300'
+                      ? 'border-arena-ink bg-arena-ink text-volt'
                       : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
                   )}
                 >
@@ -419,12 +419,12 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
                   className={cn(
                     'flex w-full min-h-[58px] items-start justify-between gap-3 rounded-2xl border-2 p-3.5 text-left transition-all',
                     isSelected
-                      ? 'border-emerald-600 bg-emerald-50/70'
+                      ? 'border-court bg-court-soft/80'
                       : 'border-slate-200 bg-white hover:bg-slate-50',
                   )}
                 >
                   <div>
-                    <p className="text-sm font-black text-slate-950">{option.title}</p>
+                    <p className="text-sm font-black text-arena-ink">{option.title}</p>
                     <p className="mt-0.5 text-xs font-semibold text-slate-600">
                       {option.description}
                     </p>
@@ -433,7 +433,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
                     className={cn(
                       'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2',
                       isSelected
-                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                        ? 'border-court bg-court text-white'
                         : 'border-slate-300 bg-white',
                     )}
                   >
@@ -460,7 +460,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
           className="flex w-full min-h-[56px] items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left hover:bg-slate-100"
         >
           <div>
-            <p className="text-sm font-black text-slate-950">코트 카드에 급수 배지 표시</p>
+            <p className="text-sm font-black text-arena-ink">코트 카드에 급수 배지 표시</p>
             <p className="text-xs font-semibold text-slate-600">
               진행 중인 코트 화면에서 선수 이름 옆에 S-G 급수를 함께 표시합니다.
             </p>
@@ -468,7 +468,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
           <span
             className={cn(
               'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors',
-              store.settings.showGradeOnCourt ? 'bg-emerald-600' : 'bg-slate-300',
+              store.settings.showGradeOnCourt ? 'bg-court' : 'bg-slate-300',
             )}
           >
             <span
@@ -482,10 +482,10 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
       </section>
 
       {/* 3. 운영진 인계용 명단 파일 백업 및 복원 */}
-      <section className="rounded-2xl border-2 border-slate-300 bg-white p-5 shadow-xs space-y-4">
+      <section className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-xs space-y-4">
         <div className="border-b border-slate-200 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-black text-slate-950">명단 파일 백업 및 복원</h3>
+            <h3 className="text-base font-black text-arena-ink">명단 파일 백업 및 복원</h3>
             <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-700 tabular-nums">
               회원 {store.members.length}명 · 코트 {store.courts.length}개 · 기록{' '}
               {store.matches.length}건
@@ -500,16 +500,16 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
           <button
             type="button"
             onClick={handleExportJson}
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-black text-white shadow-xs hover:bg-slate-800 active:scale-[0.98]"
+            className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-arena-ink px-4 text-sm font-black text-white shadow-xs hover:bg-arena-panel active:scale-[0.98]"
           >
-            <Download className="h-4 w-4 text-emerald-400" />
+            <Download className="h-4 w-4 text-volt" />
             명단 파일 저장 (.json)
           </button>
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-4 text-sm font-black text-slate-950 hover:bg-slate-100 active:scale-[0.98]"
+            className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl border-2 border-arena-ink bg-white px-4 text-sm font-black text-arena-ink hover:bg-slate-100 active:scale-[0.98]"
           >
             <Upload className="h-4 w-4" />
             명단 파일 불러오기
@@ -525,14 +525,14 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
       </section>
 
       {/* 4. 테스트 샘플 & 초기화 */}
-      <section className="rounded-2xl border-2 border-slate-300 bg-white p-5 shadow-xs space-y-4">
+      <section className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-xs space-y-4">
         <div className="border-b border-slate-200 pb-3">
-          <h3 className="text-base font-black text-slate-950">테스트 데이터 및 초기화</h3>
+          <h3 className="text-base font-black text-arena-ink">테스트 데이터 및 초기화</h3>
         </div>
 
-        <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-2xl border-2 border-teal-200 bg-court-soft/80 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-black text-slate-950">테스트용 샘플 회원 16명 넣기</p>
+            <p className="text-sm font-black text-arena-ink">테스트용 샘플 회원 16명 넣기</p>
             <p className="mt-0.5 text-xs font-semibold text-slate-700">
               남성 10명 · 여성 6명, S-G 8개 급수와 0.5 단위 실력 점수가 골고루 분포된 샘플 명단을 한 번에 세팅합니다.
             </p>
@@ -540,7 +540,7 @@ export function SettingsPage({ store, onNotify }: SettingsPageProps) {
           <button
             type="button"
             onClick={() => setPendingConfirm('sample16')}
-            className="flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white shadow-xs hover:bg-emerald-700 active:scale-[0.98]"
+            className="flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-xl bg-court px-4 text-sm font-black text-white shadow-xs hover:bg-court-strong active:scale-[0.98]"
           >
             <Users className="h-4 w-4" />
             샘플 16명 넣기

@@ -171,9 +171,9 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
 
         {/* 카톡 공유 텍스트 미리보기 */}
         {showSharePreview && (
-          <div className="rounded-xl border border-slate-700 bg-slate-900 p-3.5">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-              <span className="text-xs font-black text-amber-300">카카오톡 공유 텍스트 미리보기</span>
+          <div className="rounded-xl border border-arena-line bg-arena-panel p-3.5">
+            <div className="flex items-center justify-between pb-2 border-b border-arena-line">
+              <span className="text-xs font-black text-volt">카카오톡 공유 텍스트 미리보기</span>
               <button
                 type="button"
                 onClick={() => setShowSharePreview(false)}
@@ -191,12 +191,12 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
 
       {/* 종목별 경기 수 요약 */}
       <section aria-label="종목별 경기 통계" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border-2 border-slate-300 bg-white p-4 shadow-xs">
+        <div className="rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs sm:text-sm font-bold text-slate-600">전체 경기</span>
-            <Trophy className="h-4 w-4 text-slate-500" />
+            <Trophy className="h-4 w-4 text-court" />
           </div>
-          <p className="mt-1.5 text-2xl sm:text-3xl font-black text-slate-950 tabular-nums">
+          <p className="mt-1.5 text-2xl sm:text-3xl font-black text-arena-ink tabular-nums">
             {store.matches.length}
           </p>
         </div>
@@ -215,7 +215,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
               <div className="flex items-center justify-between gap-2">
                 <MatchTypeBadge type={type} variant="soft" size="sm" showDot />
               </div>
-              <p className="mt-2 text-2xl sm:text-3xl font-black text-slate-950 tabular-nums">
+              <p className="mt-2 text-2xl sm:text-3xl font-black text-arena-ink tabular-nums">
                 {count}
                 <span className="ml-1 text-xs font-bold text-slate-500">경기</span>
               </p>
@@ -227,13 +227,13 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
       {/* 회원별 오늘 총 경기 수 통계 테이블 (편차 시각화) */}
       <section
         aria-label="회원별 경기 수 통계"
-        className="rounded-2xl border-2 border-slate-300 bg-white shadow-xs overflow-hidden"
+        className="rounded-2xl border-2 border-slate-200 bg-white shadow-xs overflow-hidden"
       >
         <div className="flex flex-col gap-2.5 border-b border-slate-200 bg-slate-50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <BarChart3 className="h-5 w-5 text-emerald-700" />
-              <h3 className="text-base font-black text-slate-950">
+              <BarChart3 className="h-5 w-5 text-court" />
+              <h3 className="text-base font-black text-arena-ink">
                 회원별 오늘 총 경기 수 ({memberStats.length}명)
               </h3>
               {memberStats.length > 0 && (
@@ -241,7 +241,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                   className={cn(
                     'rounded-lg px-2 py-0.5 text-xs font-black tabular-nums',
                     gameSpread.diff <= 1
-                      ? 'bg-emerald-100 text-emerald-900'
+                      ? 'bg-court-soft text-court-strong'
                       : 'bg-amber-100 text-amber-950',
                   )}
                 >
@@ -296,7 +296,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm font-black text-slate-950">
+                          <span className="text-sm font-black text-arena-ink">
                             {item.member.name}
                           </span>
                           <span
@@ -320,21 +320,21 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                           <div
                             className={cn(
                               'h-full rounded-full transition-all',
-                              isLagging ? 'bg-amber-500' : 'bg-emerald-600',
+                              isLagging ? 'bg-amber-500' : 'bg-court',
                             )}
                             style={{ width: `${Math.max(ratio, item.gamesPlayed > 0 ? 8 : 0)}%` }}
                           />
                         </div>
                       </td>
                       <td className="px-3 py-3 text-right">
-                        <span className="text-sm font-black text-slate-950 tabular-nums">
+                        <span className="text-sm font-black text-arena-ink tabular-nums">
                           {item.gamesPlayed}경기
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right">
                         {item.wins > 0 || item.losses > 0 ? (
                           <span className="inline-flex items-center gap-1 text-xs font-extrabold tabular-nums">
-                            <span className="text-emerald-700">{item.wins}승</span>
+                            <span className="text-court-strong">{item.wins}승</span>
                             <span className="text-slate-400">/</span>
                             <span className="text-rose-700">{item.losses}패</span>
                           </span>
@@ -353,7 +353,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
 
       {/* 종목 필터 + 완료 경기 리스트 (최신순, 승패 선택 기록) */}
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-slate-300 bg-white p-3.5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-slate-200 bg-white p-3.5 shadow-xs">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -361,7 +361,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
               className={cn(
                 'min-h-[42px] rounded-xl border-2 px-3.5 text-xs sm:text-sm font-black transition-all',
                 filter === 'ALL'
-                  ? 'border-slate-950 bg-slate-950 text-white'
+                  ? 'border-arena-ink bg-arena-ink text-volt'
                   : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100',
               )}
             >
@@ -451,7 +451,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                       className={cn(
                         'flex items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-2.5 transition-colors',
                         teamAWon
-                          ? 'border-emerald-500 bg-emerald-50/70'
+                          ? 'border-court bg-court-soft'
                           : 'border-slate-200 bg-slate-50',
                       )}
                     >
@@ -459,12 +459,12 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                         <div className="flex items-center gap-1.5">
                           <span className="text-[11px] font-black text-slate-500">A팀</span>
                           {teamAWon && (
-                            <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-black text-white">
+                            <span className="rounded bg-court px-1.5 py-0.5 text-[10px] font-black text-white">
                               A승
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 truncate text-base font-black text-slate-950">
+                        <p className="mt-0.5 truncate text-base font-black text-arena-ink">
                           {record.teamANames[0]} · {record.teamANames[1]}
                         </p>
                       </div>
@@ -472,7 +472,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                         <span
                           className={cn(
                             'text-2xl font-black tabular-nums',
-                            teamAWon ? 'text-emerald-700' : 'text-slate-700',
+                            teamAWon ? 'text-court-strong' : 'text-slate-700',
                           )}
                         >
                           {score.teamA}
@@ -481,7 +481,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                     </div>
 
                     <div className="flex items-center justify-center">
-                      <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-black text-white">
+                      <span className="rounded-full bg-arena-ink px-2.5 py-0.5 text-[11px] font-black text-volt">
                         VS
                       </span>
                     </div>
@@ -490,7 +490,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                       className={cn(
                         'flex items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-2.5 transition-colors',
                         teamBWon
-                          ? 'border-emerald-500 bg-emerald-50/70'
+                          ? 'border-court bg-court-soft'
                           : 'border-slate-200 bg-slate-50',
                       )}
                     >
@@ -498,12 +498,12 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                         <div className="flex items-center gap-1.5">
                           <span className="text-[11px] font-black text-slate-500">B팀</span>
                           {teamBWon && (
-                            <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-black text-white">
+                            <span className="rounded bg-court px-1.5 py-0.5 text-[10px] font-black text-white">
                               B승
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 truncate text-base font-black text-slate-950">
+                        <p className="mt-0.5 truncate text-base font-black text-arena-ink">
                           {record.teamBNames[0]} · {record.teamBNames[1]}
                         </p>
                       </div>
@@ -511,7 +511,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                         <span
                           className={cn(
                             'text-2xl font-black tabular-nums',
-                            teamBWon ? 'text-emerald-700' : 'text-slate-700',
+                            teamBWon ? 'text-court-strong' : 'text-slate-700',
                           )}
                         >
                           {score.teamB}
@@ -531,7 +531,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                         className={cn(
                           'flex min-h-[42px] min-w-[76px] items-center justify-center gap-1 rounded-xl border-2 px-3 text-xs font-black transition-all active:scale-[0.97]',
                           teamAWon
-                            ? 'border-emerald-700 bg-emerald-600 text-white shadow-xs'
+                            ? 'border-court-strong bg-court text-white shadow-xs'
                             : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
                         )}
                       >
@@ -545,7 +545,7 @@ export function HistoryPage({ store, onNotify }: HistoryPageProps) {
                         className={cn(
                           'flex min-h-[42px] min-w-[76px] items-center justify-center gap-1 rounded-xl border-2 px-3 text-xs font-black transition-all active:scale-[0.97]',
                           teamBWon
-                            ? 'border-emerald-700 bg-emerald-600 text-white shadow-xs'
+                            ? 'border-court-strong bg-court text-white shadow-xs'
                             : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
                         )}
                       >

@@ -214,19 +214,19 @@ export function CourtsPage({
         </div>
         <div className="rounded-xl bg-blue-50 px-2 py-2 text-center">
           <div className="text-[10px] font-bold text-blue-800">예정 경기</div>
-          <div className="mt-0.5 text-base font-black text-slate-950 tabular-nums">
+          <div className="mt-0.5 text-base font-black text-arena-ink tabular-nums">
             {store.queuedMatches.length}
           </div>
         </div>
         <div className="rounded-xl bg-amber-50 px-2 py-2 text-center">
           <div className="text-[10px] font-bold text-amber-800">대기 선수</div>
-          <div className="mt-0.5 text-base font-black text-slate-950 tabular-nums">
+          <div className="mt-0.5 text-base font-black text-arena-ink tabular-nums">
             {waitingCounts.total}명
           </div>
         </div>
         <div className="rounded-xl bg-slate-100 px-2 py-2 text-center">
           <div className="text-[10px] font-bold text-slate-600">완료 경기</div>
-          <div className="mt-0.5 text-base font-black text-slate-950 tabular-nums">
+          <div className="mt-0.5 text-base font-black text-arena-ink tabular-nums">
             {store.matches.length}
           </div>
         </div>
@@ -242,7 +242,7 @@ export function CourtsPage({
           value={`${store.activeCourtCount}/${store.courts.length}`}
           sublabel={firstIdleCourt ? `${firstIdleCourt.label} 비어있음` : '전 코트 사용 중'}
           tone="emerald"
-          icon={<LayoutGrid className="h-4 w-4 text-emerald-700" />}
+          icon={<LayoutGrid className="h-4 w-4 text-court" />}
         />
         <StatCard
           label="다음 예정 경기"
@@ -270,14 +270,14 @@ export function CourtsPage({
       {activeSelectedSlot && selectedMember && (
         <div
           role="status"
-          className="sticky top-16 z-20 flex items-center justify-between gap-3 rounded-2xl border-2 border-amber-500 bg-slate-950 px-4 py-3 text-white shadow-xl md:top-3"
+          className="sticky top-16 z-20 flex items-center justify-between gap-3 rounded-2xl border-2 border-volt bg-arena-ink px-4 py-3 text-white shadow-xl md:top-3"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-volt text-arena-ink">
               <ArrowLeftRight className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-black text-amber-300 truncate">
+              <p className="text-sm font-black text-volt truncate">
                 교체 선택: {selectedMember.name}
               </p>
               <p className="text-xs font-semibold text-slate-200">
@@ -288,7 +288,7 @@ export function CourtsPage({
           <button
             type="button"
             onClick={() => setSelectedSlot(null)}
-            className="flex min-h-[42px] shrink-0 items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-3 text-xs font-black text-white hover:bg-slate-700"
+            className="flex min-h-[42px] shrink-0 items-center gap-1 rounded-xl border border-arena-line bg-arena-panel px-3 text-xs font-black text-white hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
             취소
@@ -299,16 +299,16 @@ export function CourtsPage({
       {/* 원터치 매치 생성 4버튼 데크 */}
       <section
         aria-label="매치 생성"
-        className="rounded-2xl border-2 border-slate-300 bg-white p-3.5 sm:p-4 shadow-xs space-y-2.5 sm:space-y-3"
+        className="rounded-2xl border-2 border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs space-y-2.5 sm:space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm sm:text-base font-black text-slate-950">매치 생성</h3>
+            <h3 className="text-sm sm:text-base font-black text-arena-ink">매치 생성</h3>
             <span
               className={cn(
                 'rounded-lg px-2.5 py-0.5 text-xs font-black',
                 firstIdleCourt
-                  ? 'bg-emerald-100 text-emerald-900'
+                  ? 'bg-court-soft text-court-strong'
                   : 'bg-amber-100 text-amber-950',
               )}
             >
@@ -393,7 +393,7 @@ export function CourtsPage({
       {/* 1. 코트 보드 (1-6개 코트) */}
       <section aria-label="코트 현황" className="space-y-3">
         <div className="flex items-center justify-between gap-2 px-1">
-          <h3 className="text-base font-black text-slate-950">
+          <h3 className="text-base font-black text-arena-ink">
             코트 현황 ({store.activeCourtCount}/{store.courts.length})
           </h3>
           <span className="text-xs font-bold text-slate-500">
@@ -428,11 +428,11 @@ export function CourtsPage({
       <section aria-label="다음 예정 경기" className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-black text-slate-950">
+            <h3 className="text-base font-black text-arena-ink">
               다음 예정 경기 ({store.queuedMatches.length})
             </h3>
             {store.queuedMatches.length > 0 && firstIdleCourt && (
-              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-black text-emerald-900">
+              <span className="rounded-full bg-court-soft px-2.5 py-0.5 text-xs font-black text-court-strong">
                 {firstIdleCourt.label} 투입 가능
               </span>
             )}

@@ -53,7 +53,7 @@ export function QueuedMatchCard({
       {/* 헤더: 예정 순서 + 종목 + 실시간 밸런스 */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-7 items-center rounded-lg bg-slate-950 px-2.5 text-xs font-black text-amber-300 tabular-nums">
+          <span className="inline-flex h-7 items-center rounded-lg bg-arena-ink px-2.5 text-xs font-black text-volt tabular-nums">
             예정 {queueOrder}
           </span>
           <MatchTypeBadge type={queuedMatch.matchType} variant="solid" size="sm" />
@@ -100,7 +100,7 @@ export function QueuedMatchCard({
         </div>
 
         <div className="flex items-center justify-center">
-          <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-black text-white">
+          <span className="rounded-full bg-arena-ink px-2.5 py-0.5 text-[11px] font-black text-volt">
             VS
           </span>
         </div>
@@ -142,7 +142,7 @@ export function QueuedMatchCard({
           className={cn(
             'flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-black shadow-xs transition-all active:scale-[0.98]',
             canDeploy
-              ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+              ? 'bg-court text-white hover:bg-court-strong'
               : 'bg-slate-200 text-slate-600 hover:bg-slate-300',
           )}
         >

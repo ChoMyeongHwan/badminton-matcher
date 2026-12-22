@@ -49,7 +49,7 @@ export function ConfirmModal({
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
       onClick={onCancel}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-arena-ink/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
       <div
         onClick={(event) => event.stopPropagation()}
@@ -67,7 +67,7 @@ export function ConfirmModal({
             >
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <h3 id="confirm-modal-title" className="text-lg font-black text-slate-950">
+            <h3 id="confirm-modal-title" className="text-lg font-black text-arena-ink">
               {title}
             </h3>
           </div>

@@ -191,7 +191,7 @@ export function QuickAttendanceModal({
       aria-modal="true"
       aria-labelledby="quick-attendance-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-arena-ink/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
       <div
         onClick={(event) => event.stopPropagation()}
@@ -200,11 +200,11 @@ export function QuickAttendanceModal({
         {/* 헤더 */}
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-emerald-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-arena-ink text-volt">
               <ClipboardPaste className="h-5 w-5" />
             </div>
             <div>
-              <h3 id="quick-attendance-title" className="text-lg font-black text-slate-950">
+              <h3 id="quick-attendance-title" className="text-lg font-black text-arena-ink">
                 빠른 출석 체크
               </h3>
               <p className="text-xs font-semibold text-slate-600">
@@ -252,20 +252,20 @@ export function QuickAttendanceModal({
               value={rawText}
               onChange={(event) => setRawText(event.target.value)}
               placeholder={'예시:\n김민수\n박지훈, 윤서연\n홍길동 (미등록 이름은 아래에서 바로 신규 등록 가능)'}
-              className="mt-1.5 w-full rounded-2xl border-2 border-slate-300 bg-slate-50 p-3.5 text-sm font-bold text-slate-950 placeholder:font-medium placeholder:text-slate-400 focus:border-slate-950 focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-2xl border-2 border-slate-300 bg-slate-50 p-3.5 text-sm font-bold text-arena-ink placeholder:font-medium placeholder:text-slate-400 focus:border-court focus:bg-white focus:outline-none"
             />
           </div>
 
           {/* 1. 등록된 회원 자동 매칭 결과 */}
           {parsedNames.length > 0 && (
-            <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
+            <div className="rounded-2xl border-2 border-teal-200 bg-court-soft/80 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-sm font-black text-emerald-950">
-                  <UserCheck className="h-4 w-4 text-emerald-700" />
+                <span className="inline-flex items-center gap-1.5 text-sm font-black text-teal-950">
+                  <UserCheck className="h-4 w-4 text-court" />
                   등록된 회원 ({matchedMembers.length}명)
                 </span>
                 {matchedMembers.length > 0 && (
-                  <span className="text-xs font-bold text-emerald-800">자동 출석 처리</span>
+                  <span className="text-xs font-bold text-court-strong">자동 출석 처리</span>
                 )}
               </div>
 
@@ -278,9 +278,9 @@ export function QuickAttendanceModal({
                   {matchedMembers.map((member) => (
                     <span
                       key={member.id}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-arena-ink"
                     >
-                      <Check className="h-3.5 w-3.5 text-emerald-600 stroke-[3]" />
+                      <Check className="h-3.5 w-3.5 text-court stroke-[3]" />
                       {member.name}
                       <span className="text-[11px] font-bold text-slate-500">
                         {GENDER_META[member.gender].short}·{SKILL_GRADE_META[member.grade].label}
@@ -297,12 +297,12 @@ export function QuickAttendanceModal({
 
               {/* 선택 옵션: 명단에 없는 기존 출석자 미출석 처리 */}
               {matchedMembers.length > 0 && (
-                <label className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-slate-800">
+                <label className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-xl border border-teal-200 bg-white px-3 py-2 text-xs font-bold text-slate-800">
                   <input
                     type="checkbox"
                     checked={markUnmatchedAbsent}
                     onChange={(event) => setMarkUnmatchedAbsent(event.target.checked)}
-                    className="h-4 w-4 accent-emerald-600"
+                    className="h-4 w-4 accent-teal-600"
                   />
                   <span>붙여넣은 목록에 없는 기존 출석자는 미출석 처리 (경기 중 제외)</span>
                 </label>
@@ -341,9 +341,9 @@ export function QuickAttendanceModal({
                           onChange={(event) =>
                             updateDraft(name, { include: event.target.checked })
                           }
-                          className="h-5 w-5 shrink-0 accent-emerald-600"
+                          className="h-5 w-5 shrink-0 accent-teal-600"
                         />
-                        <span className="truncate text-sm font-black text-slate-950">{name}</span>
+                        <span className="truncate text-sm font-black text-arena-ink">{name}</span>
                       </label>
 
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -381,7 +381,7 @@ export function QuickAttendanceModal({
                               className={cn(
                                 'min-h-[34px] min-w-[30px] rounded-md px-1.5 text-xs font-black transition-colors',
                                 draft.grade === gradeOption
-                                  ? 'bg-slate-950 text-emerald-300'
+                                  ? 'bg-arena-ink text-volt'
                                   : 'text-slate-600 hover:text-slate-900',
                               )}
                             >
@@ -415,7 +415,7 @@ export function QuickAttendanceModal({
             <button
               type="button"
               onClick={handleApplyMatchedOnly}
-              className="min-h-[48px] rounded-xl border-2 border-slate-900 bg-white px-4 text-xs sm:text-sm font-black text-slate-950 hover:bg-slate-100"
+              className="min-h-[48px] rounded-xl border-2 border-arena-ink bg-white px-4 text-xs sm:text-sm font-black text-arena-ink hover:bg-slate-100"
             >
               등록 {matchedMembers.length}명만 먼저 출석
             </button>
@@ -427,7 +427,7 @@ export function QuickAttendanceModal({
             className={cn(
               'flex min-h-[50px] items-center justify-center gap-2 rounded-xl px-5 text-sm font-black shadow-sm transition-all active:scale-[0.98]',
               canApplyAny
-                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                ? 'bg-court text-white hover:bg-court-strong'
                 : 'cursor-not-allowed bg-slate-200 text-slate-500',
             )}
           >

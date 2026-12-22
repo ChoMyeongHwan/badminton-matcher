@@ -65,19 +65,19 @@ export function WaitingQueuePanel({
       aria-label="대기 중인 선수 목록"
       className={cn(
         'rounded-2xl border-2 bg-white shadow-sm overflow-hidden transition-colors',
-        isSwapMode ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-slate-300',
+        isSwapMode ? 'border-court ring-2 ring-teal-200' : 'border-slate-200',
       )}
     >
       {/* 헤더 */}
       <div
         className={cn(
           'flex flex-col gap-2.5 border-b px-4 py-3.5 text-white sm:flex-row sm:items-center sm:justify-between',
-          isSwapMode ? 'border-emerald-700 bg-emerald-950' : 'border-slate-800 bg-slate-950',
+          isSwapMode ? 'border-court bg-teal-950' : 'border-arena-line bg-arena-ink',
         )}
       >
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <Users className="h-5 w-5 text-emerald-400" />
+            <Users className="h-5 w-5 text-volt" />
             <h3 className="text-base font-black tracking-tight">
               대기 중인 선수 목록 ({waitingMembers.length}명)
             </h3>
@@ -98,14 +98,14 @@ export function WaitingQueuePanel({
         </div>
 
         {/* 정렬 전환 토글 */}
-        <div className="inline-flex shrink-0 self-start rounded-xl bg-slate-900 p-1 border border-slate-700 sm:self-auto">
+        <div className="inline-flex shrink-0 self-start rounded-xl bg-arena-panel p-1 border border-arena-line sm:self-auto">
           <button
             type="button"
             onClick={() => setSortMode('fairness')}
             className={cn(
               'min-h-[34px] rounded-lg px-2.5 text-xs font-black transition-colors',
               sortMode === 'fairness'
-                ? 'bg-emerald-500 text-slate-950'
+                ? 'bg-volt text-arena-ink'
                 : 'text-slate-300 hover:text-white',
             )}
           >
@@ -117,7 +117,7 @@ export function WaitingQueuePanel({
             className={cn(
               'min-h-[34px] rounded-lg px-2.5 text-xs font-black transition-colors',
               sortMode === 'gender'
-                ? 'bg-emerald-500 text-slate-950'
+                ? 'bg-volt text-arena-ink'
                 : 'text-slate-300 hover:text-white',
             )}
           >
@@ -136,7 +136,7 @@ export function WaitingQueuePanel({
           <button
             type="button"
             onClick={onGoToMembers}
-            className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl border-2 border-slate-900 bg-white px-4 text-xs font-black text-slate-950 hover:bg-slate-100"
+            className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl border-2 border-arena-ink bg-white px-4 text-xs font-black text-arena-ink hover:bg-slate-100"
           >
             출석/회원 탭으로 이동
           </button>
@@ -157,9 +157,9 @@ export function WaitingQueuePanel({
                 className={cn(
                   'flex min-h-[68px] w-full items-center justify-between gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left transition-all active:scale-[0.98]',
                   isSwapMode
-                    ? 'border-dashed border-emerald-500 bg-emerald-50/40 hover:bg-emerald-100/70'
+                    ? 'border-dashed border-court bg-court-soft/60 hover:bg-court-soft'
                     : isNextBatch
-                      ? 'border-emerald-300 bg-emerald-50/35 hover:bg-emerald-50'
+                      ? 'border-teal-300 bg-court-soft/55 hover:bg-court-soft'
                       : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
                 )}
               >
@@ -168,7 +168,7 @@ export function WaitingQueuePanel({
                     className={cn(
                       'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black tabular-nums',
                       isNextBatch
-                        ? 'bg-emerald-600 text-white'
+                        ? 'bg-court text-white'
                         : 'bg-slate-200 text-slate-700',
                     )}
                   >
@@ -177,7 +177,7 @@ export function WaitingQueuePanel({
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="truncate text-sm sm:text-base font-black text-slate-950">
+                      <span className="truncate text-sm sm:text-base font-black text-arena-ink">
                         {member.name}
                       </span>
                       <span
@@ -207,7 +207,7 @@ export function WaitingQueuePanel({
 
                 {/* 우측 액션 힌트 배지 */}
                 {isSwapMode ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-[11px] font-black text-white">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-court px-2.5 py-1.5 text-[11px] font-black text-white">
                     <ArrowLeftRight className="h-3.5 w-3.5" />
                     교체
                   </span>
@@ -239,9 +239,9 @@ export function WaitingQueuePanel({
                   key={member.id}
                   type="button"
                   onClick={() => onToggleResting(member.id)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-white px-3 text-xs font-black text-slate-950 shadow-2xs hover:bg-amber-100 active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-white px-3 text-xs font-black text-arena-ink shadow-2xs hover:bg-amber-100 active:scale-[0.97]"
                 >
-                  <PlayCircle className="h-4 w-4 text-emerald-600" />
+                  <PlayCircle className="h-4 w-4 text-court" />
                   <span>{member.name}</span>
                   <span
                     className={cn(
@@ -251,7 +251,7 @@ export function WaitingQueuePanel({
                   >
                     {genderMeta.short}
                   </span>
-                  <span className="text-emerald-700">복귀</span>
+                  <span className="text-court-strong">복귀</span>
                 </button>
               );
             })}
