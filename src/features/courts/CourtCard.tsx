@@ -190,7 +190,7 @@ export function CourtCard({
   return (
     <article
       className={cn(
-        'flex flex-col overflow-hidden rounded-2xl border-2 border-t-4 bg-white shadow-sm transition-shadow',
+        '@container flex flex-col overflow-hidden rounded-2xl border-2 border-t-4 bg-white shadow-sm transition-shadow',
         isPlaying && matchTheme
           ? cn('border-slate-300', matchTheme.borderTopClass)
           : 'border-slate-200 border-t-slate-300',
@@ -243,7 +243,7 @@ export function CourtCard({
                   {formatSkillScore(balance.teamAAvg)}
                 </span>
               </div>
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 @[440px]:grid-cols-2 gap-2">
                 {([0, 1] as const).map((slotIndex) => (
                   <PlayerSlotButton
                     key={`a-${slotIndex}`}
@@ -281,7 +281,7 @@ export function CourtCard({
                   {formatSkillScore(balance.teamBAvg)}
                 </span>
               </div>
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 @[440px]:grid-cols-2 gap-2">
                 {([0, 1] as const).map((slotIndex) => (
                   <PlayerSlotButton
                     key={`b-${slotIndex}`}
@@ -349,41 +349,43 @@ export function CourtCard({
             </div>
           )}
 
-          {/* 한 손 조작 액션 바 */}
-          <div className="flex items-center gap-2">
+          {/* 한 손 조작 액션 바 (카드 폭 310px 미만에서는 자동 2단 전환으로 줄바꿈 방지) */}
+          <div className="flex flex-col gap-2 @[310px]:flex-row @[310px]:items-center">
             <button
               type="button"
               onClick={handleComplete}
-              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-arena-ink px-4 text-sm font-black text-white shadow-sm transition-transform hover:bg-arena-panel active:scale-[0.98]"
+              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-arena-ink px-4 text-sm font-black text-white shadow-sm transition-transform hover:bg-arena-panel active:scale-[0.98]"
             >
-              <Check className="h-5 w-5 text-volt stroke-[3]" />
+              <Check className="h-5 w-5 shrink-0 text-volt stroke-[3]" />
               경기 완료
             </button>
 
-            <button
-              type="button"
-              onClick={() => setScoringMatchId(showScoreInputs ? null : liveMatch.id)}
-              aria-pressed={showScoreInputs}
-              title="점수 함께 기록"
-              className={cn(
-                'flex min-h-[52px] shrink-0 items-center justify-center gap-1 rounded-xl border-2 px-3 text-xs font-black transition-all active:scale-[0.97]',
-                showScoreInputs
-                  ? 'border-arena-ink bg-arena-ink text-volt'
-                  : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
-              )}
-            >
-              <Hash className="h-4 w-4" />
-              점수
-            </button>
+            <div className="grid grid-cols-2 gap-2 @[310px]:flex @[310px]:shrink-0">
+              <button
+                type="button"
+                onClick={() => setScoringMatchId(showScoreInputs ? null : liveMatch.id)}
+                aria-pressed={showScoreInputs}
+                title="점수 함께 기록"
+                className={cn(
+                  'flex min-h-[52px] shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 px-3 text-xs font-black transition-all active:scale-[0.97]',
+                  showScoreInputs
+                    ? 'border-arena-ink bg-arena-ink text-volt'
+                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100',
+                )}
+              >
+                <Hash className="h-4 w-4 shrink-0" />
+                점수
+              </button>
 
-            <button
-              type="button"
-              onClick={() => onCancelMatch(court.id)}
-              className="flex min-h-[52px] shrink-0 items-center justify-center gap-1 rounded-xl border-2 border-rose-200 bg-rose-50 px-3 text-xs sm:text-sm font-black text-rose-800 hover:bg-rose-100 active:scale-[0.97]"
-            >
-              <X className="h-4 w-4" />
-              취소
-            </button>
+              <button
+                type="button"
+                onClick={() => onCancelMatch(court.id)}
+                className="flex min-h-[52px] shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-rose-200 bg-rose-50 px-3 text-xs sm:text-sm font-black text-rose-800 hover:bg-rose-100 active:scale-[0.97]"
+              >
+                <X className="h-4 w-4 shrink-0" />
+                취소
+              </button>
+            </div>
           </div>
         </div>
       ) : (

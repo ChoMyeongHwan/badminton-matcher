@@ -398,7 +398,7 @@ export function CourtsPage({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 sm:gap-2.5">
           <button
             type="button"
             aria-disabled={!canCreateMD}
@@ -489,7 +489,7 @@ export function CourtsPage({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {store.courts.map((court) => (
             <CourtCard
               key={court.id}

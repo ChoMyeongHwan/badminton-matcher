@@ -44,7 +44,7 @@ export function QueuedMatchCard({
   return (
     <article
       className={cn(
-        'rounded-2xl border-2 border-l-4 border-slate-300 bg-white p-4 shadow-xs space-y-3',
+        '@container rounded-2xl border-2 border-l-4 border-slate-300 bg-white p-4 shadow-xs space-y-3',
         queuedMatch.matchType === 'MD' && 'border-l-blue-600',
         queuedMatch.matchType === 'WD' && 'border-l-rose-600',
         queuedMatch.matchType === 'XD' && 'border-l-violet-600',
@@ -69,8 +69,8 @@ export function QueuedMatchCard({
         </span>
       </div>
 
-      {/* A팀 vs B팀 (모바일 1열 -> sm 이상 2열로 좁힘 방지) */}
-      <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
+      {/* A팀 vs B팀 (카드 자체 폭 기준 @container 반응형 전환) */}
+      <div className="grid grid-cols-1 gap-2.5 @[680px]:grid-cols-[1fr_auto_1fr] @[680px]:items-center">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-1">
             <span className="text-xs font-black text-slate-700">A팀</span>
@@ -79,7 +79,7 @@ export function QueuedMatchCard({
               {formatSkillScore(balance.teamAAvg)}
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 @[440px]:grid-cols-2 @[680px]:grid-cols-1 @[920px]:grid-cols-2 gap-2">
             {([0, 1] as const).map((slotIndex) => (
               <PlayerSlotButton
                 key={`qa-${slotIndex}`}
@@ -113,7 +113,7 @@ export function QueuedMatchCard({
               {formatSkillScore(balance.teamBAvg)}
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 @[440px]:grid-cols-2 @[680px]:grid-cols-1 @[920px]:grid-cols-2 gap-2">
             {([0, 1] as const).map((slotIndex) => (
               <PlayerSlotButton
                 key={`qb-${slotIndex}`}
